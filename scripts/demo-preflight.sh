@@ -70,5 +70,5 @@ if [[ "$CORPUS_CODE" != "200" || "$FEED" == "no" || "$BF" == "no" ]]; then
 fi
 
 echo ""
-echo "Next: open ${BASE}/demo → Activate Panache → Warm corpus → Deal Flow → record"
+echo "Next: open ${BASE}/demo → Activate Meridian Ventures → Warm corpus → Deal Flow → record"
 echo "Script: docs/investor-demo-film.md · Handoff: docs/DEMO-HANDOFF.md"

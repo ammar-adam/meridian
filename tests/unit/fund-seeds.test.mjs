@@ -8,7 +8,7 @@ describe('fund seeds + staging identity', () => {
     ls.clear()
   })
 
-  it('does not auto-seed Panache on empty store', async () => {
+  it('does not auto-seed demo funds on empty store', async () => {
     const { seedFundProfilesIfEmpty } = await import('../../lib/fund-seeds.js')
     const { getAllFunds, hasUserFundProfile } = await import('../../lib/fund-profile.js')
 
@@ -18,13 +18,13 @@ describe('fund seeds + staging identity', () => {
     expect(hasUserFundProfile()).toBe(false)
   })
 
-  it('clears unclaimed Panache/Sagard defaults', async () => {
-    const { seedDemoFunds, seedFundProfilesIfEmpty, PANACHE_VENTURES } = await import('../../lib/fund-seeds.js')
+  it('clears unclaimed demo defaults', async () => {
+    const { seedDemoFunds, seedFundProfilesIfEmpty, MERIDIAN_VENTURES } = await import('../../lib/fund-seeds.js')
     const { getAllFunds, hasUserFundProfile } = await import('../../lib/fund-profile.js')
     const { clearUserFundClaimed } = await import('../../lib/investor-identity.js')
 
-    seedDemoFunds({ activateId: PANACHE_VENTURES.id })
-    expect(getAllFunds().length).toBe(2)
+    seedDemoFunds({ activateId: MERIDIAN_VENTURES.id })
+    expect(getAllFunds().length).toBe(3)
     expect(hasUserFundProfile()).toBe(true)
 
     clearUserFundClaimed()
@@ -33,13 +33,22 @@ describe('fund seeds + staging identity', () => {
     expect(hasUserFundProfile()).toBe(false)
   })
 
-  it('seedDemoFunds activates Panache for /demo only', async () => {
-    const { seedDemoFunds, PANACHE_VENTURES } = await import('../../lib/fund-seeds.js')
+  it('seedDemoFunds defaults to Meridian Ventures for /demo', async () => {
+    const { seedDemoFunds, MERIDIAN_VENTURES } = await import('../../lib/fund-seeds.js')
     const { getFundProfile, hasUserFundProfile } = await import('../../lib/fund-profile.js')
+
+    seedDemoFunds()
+    expect(getFundProfile()?.id).toBe(MERIDIAN_VENTURES.id)
+    expect(getFundProfile()?.fundName).toBe('Meridian Ventures')
+    expect(hasUserFundProfile()).toBe(true)
+  })
+
+  it('seedDemoFunds can still activate Panache for switcher tests', async () => {
+    const { seedDemoFunds, PANACHE_VENTURES } = await import('../../lib/fund-seeds.js')
+    const { getFundProfile } = await import('../../lib/fund-profile.js')
 
     seedDemoFunds({ activateId: PANACHE_VENTURES.id })
     expect(getFundProfile()?.id).toBe(PANACHE_VENTURES.id)
-    expect(hasUserFundProfile()).toBe(true)
   })
 
   it('claimUserFund marks identity and activates firm', async () => {
@@ -55,7 +64,7 @@ describe('fund seeds + staging identity', () => {
     expect(getFundProfile()?.investorType).toBe('venture_fund')
   })
 
-  it('ensureActiveFund uses first fund, not Panache preference', async () => {
+  it('ensureActiveFund uses first fund, not a demo preference', async () => {
     const { claimUserFund, ensureActiveFund, setActiveFundId, getFundProfile } = await import('../../lib/fund-profile.js')
 
     claimUserFund({

@@ -2,14 +2,18 @@
 
 ## What is Meridian
 
-Meridian is a thesis-native deal screening system for investment firms.
-Configure your fund once, then Discover companies against your mandate,
-Brief them into forwardable one-pagers, and learn from every edit and pursue/pass.
+Meridian connects **school ecosystems → fund mandates**: early campus companies
+matched to what a firm actually invests in, then Briefed into forwardable
+one-pagers with provenance. Thesis-native screening — not another agent chat.
 
-Brief output targets mandate-specific thesis bands — structured one-pagers investment teams can forward.
+The value prop is deal velocity with receipts. Not saving analyst time. Letting
+a fund look at 3x more companies per week without adding headcount.
 
-The value prop is deal velocity. Not saving analyst time. Letting a fund look
-at 3x more companies per week without adding headcount.
+**Coverage wedge (not brand tagline):** densify Tier-1 CA/US/UK first; emerging
+schools expand. **Agents** are infrastructure (scouts, coverage crons), not the pitch.
+**Demo firm:** Meridian Ventures (fictional) via `/welcome` or `/demo` — no real-fund default.
+**Staging:** https://meridian-stg.vercel.app  
+**Long-run (docs only):** failed/former founders → VC talent programs — see `docs/meridian-vision.md`.
 
 ---
 
@@ -97,7 +101,7 @@ meridian/
 │   ├── canada-registry.js    # Corporations Canada CSV snapshot
 │   ├── domain-check.js       # Free DNS/HTTP domain probe
 │   ├── sourcing/             # Multi-source adapters + entity resolution
-│   ├── fund-seeds.js         # Demo fund profiles (Sagard, Panache)
+│   ├── fund-seeds.js         # Demo seeds (Meridian Ventures default; Panache/Sagard optional)
 │   ├── memo-template.js      # Template variant IDs
 │   ├── research-passes.js    # Section-specific Perplexity passes + confidence
 │   ├── research-core.js      # Parallel research orchestrator

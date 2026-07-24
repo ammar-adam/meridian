@@ -2,8 +2,11 @@
 
 **Demo firm (locked):** Meridian Ventures (fictional)  
 **Staging:** https://meridian-stg.vercel.app  
-**Record:** Loom over live product (preferred). Remotion is optional polish — do not block on a full render.  
-**Vision spine:** [meridian-vision.md](./meridian-vision.md) — near-term school→mandate; long-run founder→VC talent only at the close.
+**Record:** Loom over **live working product** (preferred). Remotion is optional polish — do not block on a full render.  
+**Vision spine:** [meridian-vision.md](./meridian-vision.md) — near-term school→mandate; long-run founder→VC talent only at the close.  
+**Mentor send:** [mentor-send-package.md](./mentor-send-package.md)
+
+> **Not placeholders.** Every shot is a real click on staging: welcome → firm → schools/flow → brief. No inventing screens.
 
 ---
 
@@ -16,7 +19,7 @@
 | End ~10s product value + ~5s long-run manifesto | Oversell talent programs / fellowships as shipped |
 | Max **3 supers** total | Agent-platform hype, full-coverage claims |
 
-**Geography:** may appear once as supporting detail (“coverage starts in CA / US / UK and expands”) — never as the slogan.
+**Geography:** may appear once as supporting detail in Schools/Flow — never as the slogan.
 
 ---
 

@@ -25,13 +25,16 @@ export default function LandingPage() {
               </h1>
               <p className="m-landing-lead">
                 Match early campus companies to what your firm actually invests
-                in — founders, provenance, and dated proof. Coverage starts in
-                Canada, the US, and the UK and expands. We only claim what we
+                in — founders, provenance, dated proof. A mandate-native network
+                of companies and people that compounds. We only claim what we
                 can source.
               </p>
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <a href="/welcome?next=/flow" className="m-btn-invert">
                   Sign in →
+                </a>
+                <a href="/welcome?next=/flow" className="m-btn-ghost-landing">
+                  Get started
                 </a>
                 <a href="/pilot" className="m-btn-ghost-landing">
                   See the proof
@@ -108,9 +111,13 @@ export default function LandingPage() {
             <Step
               num="03"
               title="Brief and decide"
-              desc="One-pager against your mandate. Pursue or pass — signals compound on Thesis."
+              desc="One-pager against your mandate. Pursue or pass — the network compounds on Thesis."
             />
           </div>
+          <p className="mt-10 max-w-xl text-[13px] leading-relaxed m-landing-sub">
+            Coverage densifies first where we can defend dated sources — then expands.
+            Geography is a sequencing choice, not the product name.
+          </p>
         </div>
       </section>
 

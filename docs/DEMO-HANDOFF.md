@@ -1,9 +1,11 @@
 # Demo handoff — record tomorrow in ~15 minutes
 
-**Goal:** Open laptop → paste env vars on Vercel (or `.env.local`) → open `/demo` → warm corpus → record a ~5 min investor film on prod.
+**Goal:** Open laptop → paste env vars on Vercel (or `.env.local`) → open `/demo` → warm corpus → record a ~45s–5 min film on staging.
 
-**Prod URL:** https://meridian-stg.vercel.app  
-**Mentor package:** [docs/mentor-send-package.md](mentor-send-package.md)
+**Staging URL:** https://meridian-stg.vercel.app  
+**Demo firm (locked):** **Meridian Ventures** (fictional)  
+**Mentor package:** [docs/mentor-send-package.md](mentor-send-package.md)  
+**Hype film plan:** [docs/hype-video-plan.md](hype-video-plan.md)
 
 **In-app checklist:** `/demo` (sidebar → Demo checklist)
 
@@ -11,19 +13,19 @@
 
 ## Tomorrow morning (15 min)
 
-### 0. Redeploy Vercel production (2 min) — **do this first if `/api/corpus` is 404**
+### 0. Redeploy Vercel staging (2 min) — **do this first if `/api/corpus` is 404**
 
-Prod may lag GitHub `main`. If `./scripts/demo-preflight.sh` warns about corpus 404 or missing `feedParity`:
+Staging may lag GitHub `main`. If `./scripts/demo-preflight.sh` warns about corpus 404 or missing `feedParity`:
 
 1. Vercel → **meridian** project → **Deployments**
-2. Latest deployment from `main` → **⋯** → **Redeploy** (Production)
+2. Latest deployment from `main` → **⋯** → **Redeploy** (Production / staging alias)
 3. Wait ~2 min, then re-run `npm run debate`
 
 Optional: GitHub → Actions → **Vercel production deploy** (needs `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` secrets).
 
 ### 1. Env vars on Vercel (5 min)
 
-Vercel → Project → Settings → Environment Variables → **Production** → paste from `.env.demo` → **Redeploy** (Deployments → … → Redeploy).
+Vercel → Project → Settings → Environment Variables → paste from `.env.demo` → **Redeploy**.
 
 | Variable | Required | Why |
 |----------|----------|-----|
@@ -43,12 +45,12 @@ After redeploy, wait ~2 min for build to finish.
 ```bash
 ./scripts/demo-preflight.sh
 npm run debate
-# or against prod explicitly:
+# or against staging explicitly:
 ./scripts/demo-preflight.sh https://meridian-stg.vercel.app
 node scripts/adversarial-debate.mjs https://meridian-stg.vercel.app
 ```
 
-**Adversarial debate** scores four personas (Investor, Analyst, GP, FO) from live prod probes + repo checks. **Average must be ≥ 7** before recording. Fix any amber persona the script prints.
+**Adversarial debate** scores four personas (Investor, Analyst, GP, FO) from live probes + repo checks. **Average must be ≥ 7** before recording. Fix any amber persona the script prints.
 
 Expect: `Overall average: 7.x/10 — READY`
 
@@ -63,16 +65,17 @@ Or click **Warm corpus** on `/demo`.
 ### 3. Browser preflight (3 min)
 
 1. Open https://meridian-stg.vercel.app/demo
-2. Confirm green **Panache mandate active** (click **Activate Panache** if needed)
+2. Confirm green **Meridian Ventures mandate active** (click **Activate Meridian Ventures** if needed)
 3. Open **Deal Flow** → **Watch this mandate** if not already watching
 4. Confirm rows load with **Founders:** lines and Community filter works
 5. Spot-check one row: **Proof PDF** or **Copy proof** downloads
 
 ### 4. Record (5 min)
 
-Follow beat sheet on `/demo` or full script in `docs/investor-demo-film.md`.
+Prefer the **45s mentor cut** in `docs/hype-video-plan.md` (welcome → schools → flow → brief → manifesto).  
+Longer walkthrough: beat sheet on `/demo` or `docs/investor-demo-film.md`.
 
-**Open on Deal Flow**, not the landing page. Talk over any loading states.
+**Preferred film path:** `/` → `/welcome` (Meridian Ventures) → `/schools` → `/flow` → Brief. Talk over loading states.
 
 ---
 
@@ -80,24 +83,25 @@ Follow beat sheet on `/demo` or full script in `docs/investor-demo-film.md`.
 
 | Say | Don’t say |
 |-----|-----------|
-| Community incubators (Velocity, DMZ, CDL) structured with founders + provenance | “We replace Harmonic / PitchBook” |
-| Verified index misses with dated StartupHub checks (numbers on Pilot page) | “1500 companies indexed nationally” |
+| School ecosystems → fund mandates; deal velocity with receipts | “Tier-1 CA/US/UK” as the brand hook |
+| Community incubators structured with founders + provenance | “We replace Harmonic / PitchBook” |
+| Verified index misses with dated checks (numbers on Pilot page) | “1500 companies indexed nationally” |
 | Proof packet + CRM export = ops handoff with receipts | EverTrace / WHOIS / Corporations Canada live |
 | Corpus is live and growing (show count on screen) | Round marketing corpus numbers |
+| Long-run: founder recirculation into VC talent programs (film end only) | Talent placement / fellowships as shipped product |
 
-Current ballpark (Jul 2026): **~280–350 company records**, **~13 index checks** on ledger — cite whatever `/api/benchmark` shows after warm-up.
+Current ballpark (Jul 2026): cite whatever `/api/benchmark` shows after warm-up.
 
 ---
 
-## Demo beat sheet (Flow-first, ~5 min)
+## Demo beat sheet (product walkthrough)
 
-1. **Deal Flow** — Panache, mandate watched, Community filter. Founders + source badges.
-2. **Proof** — One strong row → Download proof PDF. “Falsifiable receipt, not a marketing blurb.”
-3. **CRM** — Export CSV or CRM copy on same row. “Affinity-ready without retyping.”
-4. **Brief** — Brief on domain-ready row. Talk over thesis-band drafting. Pursue.
-5. **Coverage proof** — Measured wedge stats + optional Earliness tab for index misses.
-
-Optional foil (25s): https://getfundingfromavc.vercel.app — fabricated portfolio vs Meridian provenance.
+1. **Welcome** — Claim **Meridian Ventures** (or use `/demo` kit).
+2. **Schools** — Campus registry glance; don’t lead with Tier-1 slogan.
+3. **Deal Flow** — Meridian Ventures, mandate watched, Community filter. Founders + source badges.
+4. **Brief** — Domain-ready row → thesis-band drafting → hold one-pager (~10s product close).
+5. **Manifesto (~5s VO)** — Failed / former founders → VC talent programs — vision, not UI.
+6. Optional: **Coverage proof** — Measured wedge stats.
 
 ---
 
@@ -105,13 +109,13 @@ Optional foil (25s): https://getfundingfromavc.vercel.app — fabricated portfol
 
 | Symptom | Fix |
 |---------|-----|
-| Empty Flow feed | Activate Panache; add thesis on Fund settings; Watch mandate |
+| Empty Flow feed | Activate Meridian Ventures; add thesis on Fund settings; Watch mandate |
 | Yellow Clerk banner | Use `pk_live_` / `sk_live_` or ignore (demo still works) |
-| `/api/corpus` 404 | Redeploy prod from latest `main` |
+| `/api/corpus` 404 | Redeploy staging from latest `main` |
 | `feedParity` missing in benchmark | Same — deploy lag |
-| Wrong fund in switcher | `/demo` → Activate Panache, or clear `meridian_funds_store` in localStorage |
+| Wrong fund in switcher | `/demo` → Activate Meridian Ventures, or clear `meridian_funds_store` in localStorage |
 | Brief hangs | Check `/api/health` — Claude key; talk over “Drafting thesis band” |
-| Low row count | Warm corpus button or curl `?force=1`; GitHub Action `prod-corpus-pump` also hits prod 4×/day |
+| Low row count | Warm corpus button or curl `?force=1`; GitHub Action `prod-corpus-pump` also hits staging 4×/day |
 
 ---
 
@@ -120,12 +124,13 @@ Optional foil (25s): https://getfundingfromavc.vercel.app — fabricated portfol
 | File | Purpose |
 |------|---------|
 | `.env.demo` | Minimal paste-ready env template |
-| `scripts/demo-preflight.sh` | One-command prod health check |
+| `scripts/demo-preflight.sh` | One-command staging health check |
 | `scripts/adversarial-debate.mjs` | Four-persona score (must avg ≥ 7) |
 | `lib/adversarial-debate.js` | Scoring rubric (unit-tested) |
 | `app/demo/page.jsx` | In-app checklist + warm corpus |
-| `docs/investor-demo-film.md` | Full spoken script + don’ts |
-| `lib/fund-seeds.js` | Panache + Sagard auto-seed; Panache default active |
+| `docs/hype-video-plan.md` | Paste-ready 30s / 45s / ~60s shot list + VO |
+| `docs/investor-demo-film.md` | Longer spoken walkthrough |
+| `lib/fund-seeds.js` | Meridian Ventures default + optional Panache/Sagard kits |
 
 ---
 

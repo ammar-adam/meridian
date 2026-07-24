@@ -36,13 +36,16 @@ function geoFallbackInCode() {
 
 function landingHonest() {
   const src = fs.readFileSync(path.join(ROOT, 'app/page.jsx'), 'utf8')
+  const heroLead = src.slice(0, src.indexOf('How it works') > 0 ? src.indexOf('How it works') : 800)
   return !/Before public indexes|before Harmonic/i.test(src)
-    && (/StartupHub|community/i.test(src))
+    && !/Tier-1 Canada|Tier-1 · CA\/US\/UK/i.test(heroLead)
+    && (/School ecosystems|fund mandates|receipts/i.test(src))
 }
 
-function panacheDefaultInSeeds() {
+/** True when /demo narrative defaults to Meridian Ventures (not Panache). */
+function demoFirmDefaultInSeeds() {
   const src = fs.readFileSync(path.join(ROOT, 'lib/fund-seeds.js'), 'utf8')
-  return src.includes('setActiveFundId(PANACHE_VENTURES.id)')
+  return /activateId\s*=\s*MERIDIAN_VENTURES\.id/.test(src)
 }
 
 async function postLocked(route) {
@@ -138,7 +141,7 @@ async function runProbes() {
     geoHonestEmpty: !geoFallbackInCode(),
     landingHonest: landingHonest(),
     clerkLive: health.data?.features?.auth === true,
-    panacheDefault: panacheDefaultInSeeds(),
+    demoFirmDefault: demoFirmDefaultInSeeds(),
     watchMachinery: fileExists('lib/mandate-watch.js'),
     demoPage: demoPage.ok,
     handoffDoc: fileExists('docs/DEMO-HANDOFF.md'),

@@ -1,9 +1,10 @@
 # Investor demo film — Meridian
 
-**Runtime:** ~5 minutes (Flow-first)  
-**Claim:** Meridian surfaces early Canadian companies from community sources (founders + domains + provenance) before US-centric tools index them — then briefs them against your fund thesis with falsifiable proof packets.
+**Runtime:** ~5 minutes (product walkthrough) or **45s** mentor cut — see [hype-video-plan.md](./hype-video-plan.md)  
+**Claim:** Meridian connects school ecosystems to fund mandates — early campus companies with founders, provenance, and dated proof, matched to what the firm invests in. Deal velocity, with receipts.
 
-**Prod:** https://meridian-stg.vercel.app  
+**Staging:** https://meridian-stg.vercel.app  
+**Demo firm (locked):** **Meridian Ventures** (fictional)  
 **Preflight:** `/demo` or `./scripts/demo-preflight.sh`
 
 ---
@@ -12,25 +13,32 @@
 
 1. Paste env vars from `.env.demo` on Vercel → **Redeploy**.
 2. Run `./scripts/demo-preflight.sh` — core stack green, corpus ≥ 150.
-3. Open `/demo` → **Activate Panache** → **Warm corpus** (optional but helps row count).
+3. Open `/demo` → confirm **Meridian Ventures mandate active** → **Warm corpus** (optional but helps row count).
 4. **Deal Flow** → **Watch this mandate** if not already watching.
 5. Confirm Community filter shows rows with **Founders:** lines.
 6. Click one row — **Proof PDF** downloads (~2s).
 7. Do **not** open Team or claim EverTrace / PitchBook / national registry coverage.
+8. Do **not** use Panache as the hero firm on camera.
 
 **No pre-cache required** — Flow loads from live corpus; talk over refresh if needed.
 
 ---
 
-## Beats
+## Beats (longer walkthrough)
 
-### 1. Deal Flow open (~45s)
+### 1. Claim the firm (~40s)
 
-> Early Canadian deal flow isn’t in Harmonic. It lives on Velocity, DMZ, CDL cohort pages — fragmented. Meridian structures it with founders, domains, and provenance — matched to your mandate.
+> Meridian connects school ecosystems to fund mandates. First you name the firm.
 
-Pan **Panache Ventures** in the switcher. Show **Watching mandate**. Filter **Community**. Point at incubator badges + Founders lines. Do not start on the landing page.
+Sign in → `/welcome` → claim **Meridian Ventures** (or use `/demo` kit). Show firm type + mandate.
 
-### 2. Proof packet (~40s)
+### 2. Deal Flow open (~45s)
+
+> Early deal flow isn’t in one index. It lives on campus incubators and cohort pages — fragmented. Meridian structures it with founders, domains, and provenance — matched to your mandate.
+
+Show **Meridian Ventures** in the chrome. **Watching mandate**. Filter **Community**. Point at incubator badges + Founders lines.
+
+### 3. Proof packet (~40s)
 
 Pick one strong row (founders + domain + community source).
 
@@ -38,7 +46,7 @@ Pick one strong row (founders + domain + community source).
 
 **Download proof PDF** or **Copy proof**. Mention falsifiable checks; do not say “we replace PitchBook.”
 
-### 3. CRM handoff (~30s)
+### 4. CRM handoff (~30s)
 
 Same row or table header.
 
@@ -46,34 +54,35 @@ Same row or table header.
 
 **Export CSV** or **CRM** copy on one row.
 
-### 4. Brief close (~60s)
+### 5. Brief close (~60s)
 
 Click **Brief** on a domain-ready row. Memo opens after scrape (~2s) and Instant generate (~5–15s). Talk over “Drafting the thesis band.”
 
 Point at fund thesis band → **Pursue**.
 
-> The memo is the delivery vehicle. The moat is community-sourced entities with receipts before they’re indexable.
+> The memo is the delivery vehicle. The moat is provenance-first campus coverage matched to the mandate.
 
-### 5. Coverage proof (~30s) — optional but strong
+Hold product ~10s: “Deal velocity, with receipts.”
 
-Open **Coverage proof** (`/pilot`).
+### 6. Long-run manifesto (~5s VO only)
 
-> We measure the wedge — community share, verified index misses, founder reach — not marketing slides.
+> Long run: failed and former founders feed back into VC talent programs — portfolio hiring, fellowships — same graph, later chapter.
 
-Cite numbers **on screen** only.
+No fake talent UI. No fourth super.
 
-### 6. Foil cut (~25s) — optional
+### 7. Coverage proof (~30s) — optional but strong
 
-Cut to https://getfundingfromavc.vercel.app: fabricated portfolio company. Back to Meridian: provenance, not inventing from a fund marketing page.
+Open **Coverage proof** (`/pilot`). Cite numbers **on screen** only.
 
 ---
 
 ## Hard don’ts
 
+- Panache (or any real fund) as the claimed firm
+- Tier-1 / CA-US-UK as the opening hook
 - Dead silence on Brief — talk over thesis-band drafting
-- Scroll past thin / domain-null incubator stubs
-- “We replace PitchBook / Harmonic”
-- EverTrace live, national Corporations Canada, WHOIS rush
+- “We replace PitchBook / Harmonic” / “AI agent platform”
+- Selling talent programs as shipped product
 - Round corpus numbers — say what `/demo` or Pilot shows
 
 ---
@@ -82,7 +91,7 @@ Cut to https://getfundingfromavc.vercel.app: fabricated portfolio company. Back 
 
 | Issue | On-camera move |
 |-------|----------------|
-| Flow empty | Switch to Panache, click Watch mandate, Refresh |
+| Flow empty | Activate Meridian Ventures, click Watch mandate, Refresh |
 | Brief slow | Keep talking — “Instant research + thesis band” |
 | PDF fails | Copy proof to clipboard instead |
 | Low row count | “Live corpus — we pump daily” + show Pilot stats |

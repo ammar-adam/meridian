@@ -21,7 +21,7 @@ Hi [Name] —
 
 Quick package for feedback:
 
-**Meridian connects school ecosystems to fund mandates.** Early campus companies matched to what a firm actually invests in — founders, provenance, dated proof. Deal velocity, with receipts. Coverage starts in Canada, the US, and the UK and expands; we only claim what we can source.
+**Meridian connects school ecosystems to fund mandates.** Early campus companies matched to what a firm actually invests in — founders, provenance, dated proof. Deal velocity, with receipts. A mandate-native network of companies and people that compounds. We only claim what we can source.
 
 - **45s teaser:** [link]
 - **3-min walkthrough:** [link]
@@ -36,7 +36,7 @@ Would love 10 minutes of pushback on whether this school↔mandate wedge is some
 ## Three sentences (standalone)
 
 1. We connect school ecosystems to fund mandates — early campus companies matched to what a firm actually invests in.  
-2. We only claim what we can date and source; coverage starts in Canada, the US, and the UK and expands — geography is a coverage detail, not the brand hook.  
+2. We only claim what we can date and source — geography is a coverage detail, not the brand hook.  
 3. The product is deal velocity with receipts — more of the right companies per week, not another agent chat.
 
 ---
@@ -80,12 +80,12 @@ Would love 10 minutes of pushback on whether this school↔mandate wedge is some
 ## Preflight before send / record
 
 1. Hard refresh https://meridian-stg.vercel.app  
-2. Claim **Meridian Ventures** via `/welcome` (clear localStorage if another firm is sticky)  
-3. Confirm `/api/flow` / Deal Flow returns rows  
+2. Claim **Meridian Ventures** via `/welcome`, **or** open `/demo` (loads Meridian Ventures kit)  
+3. Confirm `/api/flow` / Deal Flow returns rows under Meridian Ventures  
 4. Optional: Scout one school on `/schools`; warm one Brief into Library  
-5. Optional: `/demo` kit remains Panache-only for the recording kit — **do not use it for this film**
+5. Clear localStorage if a real fund or Panache is sticky from an older session
 
 ## Film pointers
 
-- **30s / 45s / ~60s:** [hype-video-plan.md](./hype-video-plan.md)  
-- **3 min walkthrough:** [sf-demo-flow.md](./sf-demo-flow.md) — prefer Flow-first beats; swap any Panache references to Meridian Ventures when recording for mentors
+- **30s / 45s / ~60s (paste-ready):** [hype-video-plan.md](./hype-video-plan.md)  
+- **3–5 min walkthrough:** [sf-demo-flow.md](./sf-demo-flow.md) · [investor-demo-film.md](./investor-demo-film.md)

@@ -6,7 +6,7 @@ import WorkspaceShell from '@/components/workspace-shell'
 import WorkspacePage, { WorkspaceSection } from '@/components/workspace-page'
 import PageLoader from '@/components/page-loader'
 import { getFundProfile, getActiveStrategy, setActiveFundId } from '@/lib/fund-profile'
-import { PANACHE_VENTURES, seedDemoFunds } from '@/lib/fund-seeds'
+import { MERIDIAN_VENTURES, seedDemoFunds } from '@/lib/fund-seeds'
 import { markWelcomeDone } from '@/lib/onboarding'
 
 function StatusRow({ ok, label, detail, action }) {
@@ -72,8 +72,8 @@ export default function DemoPage() {
   }, [])
 
   useEffect(() => {
-    // Demo kit explicitly loads Panache — never the default for normal visitors.
-    seedDemoFunds({ activateId: PANACHE_VENTURES.id })
+    // Demo kit loads Meridian Ventures — never auto-seeded for normal visitors.
+    seedDemoFunds({ activateId: MERIDIAN_VENTURES.id })
     markWelcomeDone()
     refreshLocal()
     loadRemote()
@@ -104,10 +104,10 @@ export default function DemoPage() {
     }
   }
 
-  function activatePanache() {
-    seedDemoFunds({ activateId: PANACHE_VENTURES.id })
+  function activateMeridianVentures() {
+    seedDemoFunds({ activateId: MERIDIAN_VENTURES.id })
     markWelcomeDone()
-    setActiveFundId(PANACHE_VENTURES.id)
+    setActiveFundId(MERIDIAN_VENTURES.id)
     refreshLocal()
   }
 
@@ -115,7 +115,7 @@ export default function DemoPage() {
   const coreOk = health?.features?.aiGeneration
     && health?.features?.deepResearch
     && health?.features?.persistence
-  const panacheActive = fund?.id === PANACHE_VENTURES.id
+  const meridianActive = fund?.id === MERIDIAN_VENTURES.id
   const hasThesis = Boolean(strategy?.thesis?.trim())
   const records = corpus?.companyRecords ?? benchmark?.stats?.companyRecords
   const feedParity = Boolean(benchmark?.feedParity?.feedStats)
@@ -124,14 +124,14 @@ export default function DemoPage() {
   const readyCount = useMemo(() => {
     let n = 0
     if (coreOk) n += 1
-    if (panacheActive && hasThesis) n += 1
+    if (meridianActive && hasThesis) n += 1
     if (records != null && records >= 200) n += 1
     if (health?.features?.serverPdf) n += 1
     if (deployCurrent) n += 1
     return n
-  }, [coreOk, panacheActive, hasThesis, records, health, deployCurrent])
+  }, [coreOk, meridianActive, hasThesis, records, health, deployCurrent])
 
-  const demoReady = coreOk && panacheActive && hasThesis && (records == null || records >= 150)
+  const demoReady = coreOk && meridianActive && hasThesis && (records == null || records >= 150)
 
   if (!health) {
     return (
@@ -157,7 +157,7 @@ export default function DemoPage() {
             {demoReady ? 'Green light — open Deal Flow and hit record.' : `${readyCount}/5 checks passing — see below.`}
           </p>
           <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>
-            Prod: {typeof window !== 'undefined' ? window.location.origin : 'https://meridian-stg.vercel.app'}
+            Staging: {typeof window !== 'undefined' ? window.location.origin : 'https://meridian-stg.vercel.app'}
             {' · '}
             Mentor kit: <code className="rounded bg-white/10 px-1 text-[color:var(--m-muted)]">docs/mentor-send-package.md</code>
           </p>
@@ -167,12 +167,14 @@ export default function DemoPage() {
           <div className="m-card m-card-pad space-y-3 text-[13px]" style={{ color: 'var(--m-muted)' }}>
             <p style={{ color: 'var(--m-text)' }}>
               We connect school ecosystems to fund mandates — only what we can date and source.
-              Tier-1 CA/US/UK first; emerging schools expand over time. Deal velocity, with receipts.
+              Deal velocity, with receipts. Coverage densifies where proof is honest; geography
+              is a coverage detail, not the brand hook.
             </p>
             <ul className="list-disc space-y-1 pl-5">
               <li>Live: <a className="text-[color:var(--m-accent)] underline" href="https://meridian-stg.vercel.app">meridian-stg.vercel.app</a></li>
+              <li>Demo firm: <strong style={{ color: 'var(--m-text)' }}>Meridian Ventures</strong> (fictional)</li>
               <li>Schools infra: <Link href="/schools" className="text-[color:var(--m-accent)] underline">/schools</Link> (scout · emerging · jobs)</li>
-              <li>Copy + film beats: <code className="text-[12px]">docs/mentor-send-package.md</code></li>
+              <li>Film plan: <code className="text-[12px]">docs/hype-video-plan.md</code></li>
             </ul>
           </div>
         </WorkspaceSection>
@@ -190,18 +192,18 @@ export default function DemoPage() {
               ].join(' · ')}
             />
             <StatusRow
-              ok={panacheActive && hasThesis}
-              label="Panache mandate active"
+              ok={meridianActive && hasThesis}
+              label="Meridian Ventures mandate active"
               detail={
-                panacheActive && hasThesis
-                  ? `${fund.fundName} — Canada pre-seed/seed thesis loaded`
-                  : panacheActive
-                    ? 'Panache selected but thesis empty — open Fund settings'
-                    : `Active fund is ${fund?.fundName || 'none'} — switch to Panache for the Canada story`
+                meridianActive && hasThesis
+                  ? `${fund.fundName} — campus pre-seed/seed thesis loaded`
+                  : meridianActive
+                    ? 'Meridian Ventures selected but thesis empty — open Fund settings'
+                    : `Active fund is ${fund?.fundName || 'none'} — activate Meridian Ventures for the film narrative`
               }
-              action={!panacheActive && (
-                <button type="button" onClick={activatePanache} className="m-btn-secondary m-btn-sm">
-                  Activate Panache
+              action={!meridianActive && (
+                <button type="button" onClick={activateMeridianVentures} className="m-btn-secondary m-btn-sm">
+                  Activate Meridian Ventures
                 </button>
               )}
             />
@@ -255,39 +257,41 @@ export default function DemoPage() {
           </div>
         </WorkspaceSection>
 
-        <WorkspaceSection title="5-minute beat sheet" description="Flow-first investor film — talk over loading states.">
+        <WorkspaceSection title="Film beat sheet" description="Working product on staging — then product close + long-run manifesto. See docs/hype-video-plan.md.">
           <ol className="space-y-3">
             <Beat
               n={1}
+              title="Welcome — claim Meridian Ventures"
+              detail="Or use this kit (already claimed). Firm type + name — never Panache as the hero."
+              href="/welcome?next=/flow"
+              hrefLabel="Open Welcome →"
+            />
+            <Beat
+              n={2}
+              title="Schools glance"
+              detail="Registry / Scout — campus ecosystems with dated sources. Don’t narrate Tier-1 as the product."
+              href="/schools"
+              hrefLabel="Open Schools →"
+            />
+            <Beat
+              n={3}
               title="Deal Flow — mandate watch"
-              detail="Panache active, Watch mandate clicked. Filter Community. Point at founders + provenance badges."
+              detail="Meridian Ventures active. Filter Community. Point at founders + provenance badges."
               href="/flow"
               hrefLabel="Open Deal Flow →"
             />
             <Beat
-              n={2}
-              title="Proof on one row"
-              detail="Download proof PDF or Copy proof. Mention falsifiable index checks, not PitchBook replacement."
-              href="/flow"
-            />
-            <Beat
-              n={3}
-              title="CRM export"
-              detail="Export CSV (Affinity-ready) or CRM copy on a strong row — ops handoff without retyping."
-              href="/flow"
-            />
-            <Beat
               n={4}
               title="Brief close"
-              detail="Brief on a domain-ready row. Talk over thesis-band drafting (~10s). Pursue in memo."
+              detail="Brief on a domain-ready row. Talk over thesis-band drafting. Hold the one-pager (~10s product close)."
               href="/flow"
             />
             <Beat
               n={5}
-              title="Coverage proof + earliness"
-              detail="Pilot page for measured wedge stats; optional Earliness tab for index miss receipts."
+              title="Long-run manifesto (~5s VO)"
+              detail="Failed / former founders → VC talent programs — vision only, no fake talent UI."
               href="/pilot"
-              hrefLabel="Open Coverage proof →"
+              hrefLabel="Optional: Coverage proof →"
             />
           </ol>
         </WorkspaceSection>
@@ -316,15 +320,17 @@ CRON_SECRET=...             # operator curls only`}
           <ul className="list-disc space-y-2 pl-5 text-[13px]" style={{ color: 'var(--m-muted)' }}>
             <li>Community-sourced companies with founder lines and cohort provenance — not a full national registry.</li>
             <li>Verified index misses are checkable rows in Coverage proof — cite the count on screen, not a round marketing number.</li>
-            <li>Corpus is growing via StartupHub + incubators (~300 today, target 1500) — say &quot;live corpus, measured daily&quot; not &quot;we have PitchBook.&quot;</li>
+            <li>Corpus is growing via school coverage + incubators — say &quot;live corpus, measured daily&quot; not &quot;we have PitchBook.&quot;</li>
             <li>Do not open Team or claim EverTrace / WHOIS / Corporations Canada live coverage.</li>
+            <li>Do not sell talent placement / fellowships as shipped product.</li>
           </ul>
         </WorkspaceSection>
 
         <WorkspaceSection title="Reset browser state (optional)" description="If a prior demo left the wrong fund or empty Flow.">
           <p className="text-[13px]" style={{ color: 'var(--m-muted)' }}>
             DevTools → Application → Local Storage → clear <code className="rounded bg-white/10 px-1 text-[color:var(--m-muted)]">meridian_funds_store</code>
-            {' '}and reload — Panache re-seeds automatically.
+            {' '}and reload this page — Meridian Ventures re-seeds for the demo kit. Normal visitors still Sign in via{' '}
+            <Link href="/welcome" className="text-[color:var(--m-accent)] underline">/welcome</Link>.
           </p>
         </WorkspaceSection>
       </WorkspacePage>

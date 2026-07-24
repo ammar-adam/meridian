@@ -88,8 +88,8 @@ function WelcomeContent() {
           Who&apos;s investing?
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'var(--m-muted)' }}>
-          Clerk auth is off on this staging build. Tell us your firm — we&apos;ll
-          match campus deal flow to your mandate. No Panache default.
+          Clerk auth is off on this staging build. Name your firm — fund, family
+          office, angel, or company — and we match campus deal flow to that mandate.
         </p>
 
         <form onSubmit={handleSubmit} className="m-card m-card-pad mt-8 space-y-5">
@@ -122,10 +122,10 @@ function WelcomeContent() {
                 typeId === 'angel'
                   ? 'e.g. Jordan Lee'
                   : typeId === 'family_office'
-                    ? 'e.g. Northwind Family Office'
+                    ? 'e.g. Adam Family Office'
                     : typeId === 'company'
                       ? 'e.g. Acme Ventures'
-                      : 'e.g. Rivermark Capital'
+                      : 'e.g. Meridian Ventures'
               }
               maxLength={80}
               autoFocus
@@ -141,7 +141,7 @@ function WelcomeContent() {
               onChange={e => setFocus(e.target.value)}
               className="m-textarea"
               rows={3}
-              placeholder="e.g. Pre-seed AI and enterprise software from Canadian and US universities"
+              placeholder="e.g. Pre-seed technical founders from university ecosystems"
               maxLength={600}
               required
             />
@@ -169,7 +169,7 @@ function WelcomeContent() {
         <p className="mt-6 text-center text-[13px]" style={{ color: 'var(--m-muted)' }}>
           Recording a scripted demo?{' '}
           <Link href="/demo" className="font-medium underline-offset-2 hover:underline" style={{ color: 'var(--m-accent)' }}>
-            Load Panache demo kit
+            Load Meridian Ventures demo kit
           </Link>
         </p>
       </main>
