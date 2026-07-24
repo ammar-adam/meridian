@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meridian — Manifesto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0b1220;
+      --muted: #3f4a5a;
+      --muted2: #5c677a;
+      --line: rgba(15, 23, 42, 0.12);
+      --accent: #1a4537;
+      --soft: rgba(26, 69, 55, 0.08);
+      --paper: #fafaf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e8eaee;
+      color: var(--ink);
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 24px auto;
+      background: var(--paper);
+      padding: 18mm 18mm 16mm;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.12);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-name {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      font-size: 11px;
+      color: var(--muted2);
+      text-align: right;
+      line-height: 1.45;
+    }
+    .kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: 34px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0 0 8px;
+    }
+    .deck {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 22px;
+    }
+    .band {
+      background: var(--soft);
+      border-left: 3px solid var(--accent);
+      padding: 14px 16px;
+      margin: 0 0 22px;
+    }
+    .band ol {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .band li {
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+    .band li:last-child { margin-bottom: 0; }
+    h2 {
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted2);
+      margin: 0 0 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .block p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0;
+    }
+    .block strong { color: var(--ink); font-weight: 600; }
+    .longrun {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-top: 8px;
+    }
+    .longrun p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0;
+    }
+    .cta {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+    }
+    .cta .firm {
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .cta .note {
+      font-size: 11px;
+      color: var(--muted2);
+      margin-top: 4px;
+    }
+    .cta .print {
+      font-size: 11px;
+      color: var(--muted2);
+      text-align: right;
+    }
+    @media print {
+      body { background: #fff; }
+      .sheet {
+        margin: 0;
+        box-shadow: none;
+        width: 210mm;
+        min-height: auto;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">M</div>
+        <div class="brand-name">Meridian</div>
+      </div>
+      <div class="meta">
+        One-pager manifesto<br />
+        Mentor / feedback build<br />
+        Demo firm: Meridian Ventures
+      </div>
+    </div>
+
+    <p class="kicker">School ecosystems → fund mandates</p>
+    <h1>Deal velocity, with receipts.</h1>
+    <p class="deck">A mandate-native network of companies and people that compounds.</p>
+
+    <div class="band">
+      <ol>
+        <li>We connect school ecosystems to fund mandates — early campus companies matched to what a firm actually invests in.</li>
+        <li>We only claim what we can date and source — coverage expands over time; geography is sequencing, not the brand.</li>
+        <li>The product is deal velocity with receipts — more of the right companies per week, not another agent chat.</li>
+      </ol>
+    </div>
+
+    <div class="grid">
+      <div class="block">
+        <h2>Near-term</h2>
+        <p>
+          <strong>Claim the firm.</strong> Match campus companies to the mandate.
+          Founders, provenance, dated incubator proof. Brief into a forwardable
+          one-pager. Trust dated cohorts over unverified AI guesses.
+        </p>
+      </div>
+      <div class="block">
+        <h2>Coverage (not the slogan)</h2>
+        <p>
+          We start where birthing surfaces are densest — Tier-1 Canada, US, and UK —
+          and expand emerging schools over time. That is sequencing for proof,
+          not the product name.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="block">
+        <h2>What we are not</h2>
+        <p>
+          Not an agent chat product. Not a PitchBook replacement claim.
+          Not “full coverage” of every campus. Agents and scrapers run under the hood —
+          infrastructure, not the pitch.
+        </p>
+      </div>
+      <div class="block">
+        <h2>Demo honesty</h2>
+        <p>
+          Scripted film uses the fictional firm <strong>Meridian Ventures</strong>.
+          Staging Sign in asks for your real fund / FO / angel / company —
+          no default fund forced on visitors.
+        </p>
+      </div>
+    </div>
+
+    <div class="longrun">
+      <h2>Long run — vision only</h2>
+      <p>
+        VCs already hire from portfolio companies and from founders — including
+        failed and former founders. The same mandate-native graph that surfaces
+        campus companies can, later, recirculate that talent into portfolio hiring,
+        fellowships, and scout / operator tracks. Same graph. Later chapter.
+        Not shipped. Not for sale as a placement product today.
+      </p>
+    </div>
+
+    <div class="cta">
+      <div>
+        <div class="firm">Meridian Ventures · fictional demo firm</div>
+        <div class="note">Live link held until staging is send-ready · 45s teaser attached separately</div>
+      </div>
+      <div class="print no-print">
+        Print → Save as PDF<br />
+        Ctrl/Cmd+P
+      </div>
+    </div>
+  </div>
+</body>
+</html>

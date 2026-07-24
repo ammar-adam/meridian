@@ -1,91 +1,69 @@
 # Mentor send package
 
-**Live demo (Meridian Staging):** https://meridian-stg.vercel.app  
+**Live demo (hold until ready):** https://meridian-stg.vercel.app  
 
-Same deploy: https://meridian-eight-sandy.vercel.app · https://meridian-mentor.vercel.app  
-(`meridian-staging.vercel.app` and `meridian-demo.vercel.app` are taken globally on Vercel.)
+**Send now:** one-pager manifesto + 45s teaser MP4. Add the live link in a follow-up once you’ve walked the product.
 
-**Demo firm (locked for film / landing narrative):** **Meridian Ventures** (fictional)  
-**Gate:** adversarial debate on staging — **8.1/10 READY** (`tmp/adversarial-debate-stg-20260724-175520.log`).
+Same deploy aliases: https://meridian-eight-sandy.vercel.app · https://meridian-mentor.vercel.app  
 
-**Full hype film plan:** [hype-video-plan.md](./hype-video-plan.md)  
-**Vision spine:** [meridian-vision.md](./meridian-vision.md)
+**Demo firm (film / manifesto):** **Meridian Ventures** (fictional)  
+**Manifesto:** [/manifesto.html](../public/manifesto.html) (also `/manifesto` on deploy)  
+**Teaser:** `remotion/out/meridian-teaser.mp4`  
+**Vision:** [meridian-vision.md](./meridian-vision.md) · **Film plan:** [hype-video-plan.md](./hype-video-plan.md)
 
 ---
 
-## Email (copy-paste)
+## Clerk / login / links — blockers (honest)
 
-**Subject:** Meridian — 45s teaser + staging walkthrough
+| Item | Status | Mentor impact |
+|------|--------|----------------|
+| **Clerk cloud auth** | **Off** on staging (`auth: false`) | No Clerk modal. **Sign in** = staging identity at `/welcome` (firm type + name). |
+| **Staging Sign in** | **Works** | Venture fund / FO / angel / company → claim firm → Flow. No Panache default. |
+| **Share links** | **On** | Team share links available when DB + feature flag are live; not required for this send. |
+| **Live URL in first email** | **Optional** | You can send manifesto + MP4 first; add staging link when you’re happy with the walk. |
+
+No blocker for sending the **one-pager + video** now. Blocker for “click Sign in and use Clerk” — use `/welcome` instead until Clerk keys are live on production.
+
+---
+
+## Email (copy-paste) — send without live link
+
+**Subject:** Meridian — manifesto + 45s
 
 Hi [Name] —
 
-Quick package for feedback:
+Quick package for feedback (live walk-through link coming once I’ve tightened the product):
 
 **Meridian connects school ecosystems to fund mandates.** Early campus companies matched to what a firm actually invests in — founders, provenance, dated proof. Deal velocity, with receipts. A mandate-native network of companies and people that compounds. We only claim what we can source.
 
-- **45s teaser:** [link]
-- **3-min walkthrough:** [link]
-- **Live:** https://meridian-stg.vercel.app → Sign in as **Meridian Ventures** (or your firm)
+- **One-pager manifesto:** [attach PDF from Print → manifesto.html]
+- **45s teaser:** [attach meridian-teaser.mp4]
 
-Would love 10 minutes of pushback on whether this school↔mandate wedge is something a fund would pay for.
+Would love 10 minutes of pushback on whether this school↔mandate wedge is something a fund would pay for — and whether the long-run talent recirculation thesis is interesting or noise.
 
 — Ammar
 
 ---
 
-## Three sentences (standalone)
+## Three sentences (standalone — locked)
 
 1. We connect school ecosystems to fund mandates — early campus companies matched to what a firm actually invests in.  
-2. We only claim what we can date and source — geography is a coverage detail, not the brand hook.  
-3. The product is deal velocity with receipts — more of the right companies per week, not another agent chat.
+2. We only claim what we can date and source — coverage expands over time; geography is sequencing, not the brand.  
+3. The product is deal velocity with receipts — a mandate-native network of companies and people that compounds, not another agent chat.
 
 ---
 
-## Hype film (summary)
+## Follow-up email (when live is ready)
 
-**Locked firm:** Meridian Ventures  
-**Primary cut:** 45s — see [hype-video-plan.md](./hype-video-plan.md) for 30s / 45s / ~60s shot lists + VO.
+**Subject:** Meridian — live staging
 
-**B-roll path (staging):**  
-`/` → `/welcome` (claim Meridian Ventures) → `/schools` → `/flow` → Brief one row → ~10s product hold → ~5s long-run manifesto VO
+Live: https://meridian-stg.vercel.app  
 
-**On-screen supers (exactly 3):**
-1. `School ecosystems → fund mandates`
-2. `Deal velocity · with receipts`
-3. `Dated. Sourced. Brief-ready.`
-
-**Close (VO only, no 4th super):** long-run founder recirculation into VC talent programs (portfolio hiring, fellowships) — vision, not shipped. See vision doc.
-
-**Hard don’ts:** Panache as hero · Tier-1 as the slogan · “AI agent platform” · inventing numbers not on `/pilot` · selling talent placement as live product.
+Sign in → claim **Meridian Ventures** (or your firm) → Deal Flow.  
+Don’t expect Clerk cloud login yet — staging identity form is intentional.
 
 ---
 
-## What to show (vision, not oversell)
+## Hard don’ts
 
-| Surface | Point |
-|---------|--------|
-| `/` | Pitch: ecosystems → mandates · deal velocity with receipts |
-| `/welcome` | Claim **Meridian Ventures** (or real firm) — no Panache default |
-| `/flow` | Mandate-ranked feed with provenance |
-| `/schools` | Campus registry, Scout, emerging proposals, job log |
-| `/brief` | Company research → firm-native one-pager |
-| `/pilot` | Coverage proof (dated / measured) |
-
-**Say out loud if asked about agents:** continuous coverage jobs compound the school layer under the hood — infrastructure, not the product pitch.
-
-**Long-run (film end only):** failed / former founders → VC talent programs on the same graph — not current product.
-
----
-
-## Preflight before send / record
-
-1. Hard refresh https://meridian-stg.vercel.app  
-2. Claim **Meridian Ventures** via `/welcome`, **or** open `/demo` (loads Meridian Ventures kit)  
-3. Confirm `/api/flow` / Deal Flow returns rows under Meridian Ventures  
-4. Optional: Scout one school on `/schools`; warm one Brief into Library  
-5. Clear localStorage if a real fund or Panache is sticky from an older session
-
-## Film pointers
-
-- **30s / 45s / ~60s (paste-ready):** [hype-video-plan.md](./hype-video-plan.md)  
-- **3–5 min walkthrough:** [sf-demo-flow.md](./sf-demo-flow.md) · [investor-demo-film.md](./investor-demo-film.md)
+- Panache as hero · Tier-1 as the slogan · “AI agent platform” · talent placement as shipped · inventing `/pilot` numbers
