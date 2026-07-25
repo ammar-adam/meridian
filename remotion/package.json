@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Teaser out/meridian-teaser.mp4",
-    "still": "remotion still src/index.ts Teaser out/meridian-teaser-poster.png --frame=120"
+    "render": "remotion render src/index.ts InvestorCut out/meridian-investor-cut.mp4",
+    "render:teaser": "remotion render src/index.ts Teaser out/meridian-teaser.mp4",
+    "still": "remotion still src/index.ts InvestorCut out/meridian-investor-poster.png --frame=480",
+    "still:teaser": "remotion still src/index.ts Teaser out/meridian-teaser-poster.png --frame=120"
   },
   "dependencies": {
     "@remotion/cli": "4.0.498",
