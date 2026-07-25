@@ -13,7 +13,7 @@ export default function DemoEnvBanner() {
   if (!show) return null
 
   return (
-    <div className="border-b border-[#e5e7eb] bg-white px-4 py-1 text-center text-[11px] text-[#9ca3af]">
+    <div className="border-b border-[#e2e5ea] bg-[#f4f5f7] px-4 py-1 text-center text-[11px] text-[#8a93a3]">
       {DEMO_LABEL}
       <span> · feedback build</span>
     </div>

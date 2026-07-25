@@ -261,10 +261,10 @@ function FlowContent() {
     >
       <div className="flex h-full min-h-0 flex-col">
         {companies?.length > 0 && (
-          <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e7eb] bg-white px-5 py-2.5">
+          <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e5ea] bg-[#f4f5f7] px-5 py-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <Tabs value={viewFilter} onValueChange={setViewFilter}>
-                <TabsList className="h-8 bg-[#f3f4f6]">
+                <TabsList className="h-8 bg-[#e8eaee]">
                   <TabsTrigger value="all" className="h-7 px-2.5 text-[12px]">
                     All
                   </TabsTrigger>
@@ -277,7 +277,7 @@ function FlowContent() {
                 </TabsList>
               </Tabs>
               <Tabs value={sourceFilter} onValueChange={setSourceFilter}>
-                <TabsList className="h-8 bg-[#f3f4f6]">
+                <TabsList className="h-8 bg-[#e8eaee]">
                   {FLOW_SOURCE_FILTERS.map(f => (
                     <TabsTrigger key={f.id} value={f.id} className="h-7 px-2.5 text-[12px]">
                       {f.label}
@@ -321,7 +321,7 @@ function FlowContent() {
         )}
 
         {feedRows.length > 0 && (
-          <div className="border-b bg-white">
+          <div className="mx-5 mb-5 overflow-hidden rounded-lg border border-[#e2e5ea] bg-white shadow-sm">
             <SourceTable
               companies={feedRows}
               onGenerateMemo={briefCompany}
