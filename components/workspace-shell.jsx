@@ -58,8 +58,8 @@ export default function WorkspaceShell({ children, title, subtitle, actions, hid
       <ClerkLiveBanner />
       <div className="flex h-screen overflow-hidden" style={{ background: 'var(--m-bg)' }}>
         <aside className="m-workspace-sidebar flex w-[220px] shrink-0 flex-col">
-          <div className="border-b px-4 py-4" style={{ borderColor: 'var(--m-sidebar-border)' }}>
-            <Link href="/" className="mb-3 flex items-center gap-2.5">
+          <div className="border-b px-3.5 py-3.5" style={{ borderColor: 'var(--m-sidebar-border)' }}>
+            <Link href="/" className="mb-3 flex items-center gap-2.5 px-0.5">
               <div className="m-logo text-[12px]">M</div>
               <span className="m-serif text-[16px] text-white">Meridian</span>
             </Link>

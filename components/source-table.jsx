@@ -208,15 +208,17 @@ export default function SourceTable({
                   <td className="text-[13px]" style={{ color: 'var(--m-muted)' }}>{c.stage || '—'}</td>
                   <td className="text-[13px]" style={{ color: 'var(--m-muted)' }}>{c.geography || '—'}</td>
                   <td>
-                    <div className="flex flex-col items-start gap-1">
-                      <SourceTypeBadge
-                        source={c.source}
-                        unverified={c.unverified}
-                        sourceConfidence={c.sourceConfidence}
-                        compact
-                      />
-                      <CoverageProof coverage={c.coverage} ledger={c.ledger} compact />
-                    </div>
+                    <SourceTypeBadge
+                      source={c.source}
+                      unverified={c.unverified}
+                      sourceConfidence={c.sourceConfidence}
+                      compact
+                    />
+                    {c.coverage?.status === 'community_first' || c.ledger?.verification?.status === 'verified_miss' ? (
+                      <div className="mt-1">
+                        <CoverageProof coverage={c.coverage} ledger={c.ledger} compact />
+                      </div>
+                    ) : null}
                   </td>
                   <td>
                     <div className="relative flex items-center gap-1">

@@ -241,7 +241,7 @@ html {
   }
   .m-table tbody tr:last-child { border-bottom: none; }
   .m-table tbody tr:hover { background: var(--m-surface-2); }
-  .m-table td { @apply px-5 py-3.5 text-[14px]; }
+  .m-table td { @apply px-4 py-3 text-[13px]; }
 
   .m-badge {
     @apply inline-flex items-center rounded px-2 py-0.5 text-[11px] font-semibold tabular-nums;
@@ -538,6 +538,22 @@ html {
     border: 1px solid var(--m-border);
     border-radius: var(--m-radius-lg);
     box-shadow: var(--m-shadow-lg);
+  }
+  .m-product-frame-bleed {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: none;
+    box-shadow:
+      0 40px 120px -24px rgba(0, 0, 0, 0.75),
+      0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .m-landing-preview {
+    animation: m-rise-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+  .m-landing-preview-fade {
+    @apply pointer-events-none absolute inset-x-0 bottom-0;
+    height: 34%;
+    background: linear-gradient(180deg, transparent 0%, rgba(7, 9, 12, 0.35) 40%, var(--ml-bg) 100%);
   }
   .m-product-frame-chrome {
     @apply flex items-center gap-3 border-b px-4 py-2.5;

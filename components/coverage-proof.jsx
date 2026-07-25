@@ -13,13 +13,11 @@ export default function CoverageProof({ coverage, ledger, stage, compact = false
   const verifiedMiss = ledger?.verification?.status === 'verified_miss'
   const signalBased = ledger?.verification?.status === 'signal_based'
 
-  const chip = signalBased
+  const chip = signalBased || communityFirst || verifiedMiss || communitySourced
     ? 'border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)] text-[color:var(--m-accent)]'
-    : communityFirst || verifiedMiss
-      ? 'border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)] text-[color:var(--m-accent)]'
-      : alsoPublic
-        ? 'border-[color:var(--m-border)] bg-[color:var(--m-surface-2)] text-[color:var(--m-muted)]'
-        : 'border-[color:var(--m-warn-line)] bg-[color:var(--m-warn-soft)] text-[color:var(--m-warn)]'
+    : alsoPublic
+      ? 'border-[color:var(--m-border)] bg-[color:var(--m-surface-2)] text-[color:var(--m-muted)]'
+      : 'border-[color:var(--m-border)] bg-[color:var(--m-surface-2)] text-[color:var(--m-muted)]'
 
   if (compact) {
     return (

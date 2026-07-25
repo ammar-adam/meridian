@@ -90,20 +90,45 @@ export function FundSwitcher({ onChange, variant = 'bar' }) {
       }
     : undefined
 
-  return (
-    <div className={dark ? 'space-y-2.5' : 'flex flex-wrap items-end gap-3'}>
-      <label className={dark ? 'block' : 'flex flex-col gap-1'}>
-        <span
-          className="text-[10px] font-semibold uppercase tracking-[0.12em]"
-          style={{ color: dark ? 'var(--m-sidebar-muted)' : 'var(--m-muted-2)' }}
+  if (dark) {
+    return (
+      <div className="space-y-1.5">
+        <select
+          value={activeId}
+          onChange={(e) => changeFirm(e.target.value)}
+          style={selectStyle}
+          aria-label="Active firm"
         >
+          {funds.map(f => (
+            <option key={f.id} value={f.id}>{f.fundName}</option>
+          ))}
+        </select>
+        {strategies.length > 1 && (
+          <select
+            value={strategyId || strategies[0]?.id}
+            onChange={(e) => changeVehicle(e.target.value)}
+            style={{ ...selectStyle, color: '#c5ccd8', fontSize: '11px', padding: '6px 10px' }}
+            aria-label="Active fund vehicle"
+          >
+            {strategies.map(s => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="flex flex-col gap-1">
+        <span className="text-[10px] font-medium" style={{ color: 'var(--m-muted-2)' }}>
           Firm
         </span>
         <select
           value={activeId}
           onChange={(e) => changeFirm(e.target.value)}
-          className={dark ? undefined : 'm-select m-context-select min-w-[180px]'}
-          style={selectStyle}
+          className="m-select m-context-select min-w-[180px]"
           aria-label="Active firm"
         >
           {funds.map(f => (
@@ -112,21 +137,16 @@ export function FundSwitcher({ onChange, variant = 'bar' }) {
         </select>
       </label>
 
-      {strategies.length > 0 && (
-        <label className={dark ? 'block' : 'flex flex-col gap-1'}>
-          <span
-            className="text-[10px] font-semibold uppercase tracking-[0.12em]"
-            style={{ color: dark ? 'var(--m-sidebar-muted)' : 'var(--m-muted-2)' }}
-          >
-            Investing from
+      {strategies.length > 1 && (
+        <label className="flex flex-col gap-1">
+          <span className="text-[10px] font-medium" style={{ color: 'var(--m-muted-2)' }}>
+            Vehicle
           </span>
           <select
             value={strategyId || strategies[0]?.id}
             onChange={(e) => changeVehicle(e.target.value)}
-            className={dark ? undefined : 'm-select m-context-select min-w-[160px]'}
-            style={selectStyle}
+            className="m-select m-context-select min-w-[160px]"
             aria-label="Active fund vehicle"
-            disabled={strategies.length === 1}
           >
             {strategies.map(s => (
               <option key={s.id} value={s.id}>{s.name}</option>
@@ -135,11 +155,9 @@ export function FundSwitcher({ onChange, variant = 'bar' }) {
         </label>
       )}
 
-      {!dark && (
-        <Link href="/fund/setup" className="m-btn-ghost m-btn-sm mb-0.5">
-          + Add firm
-        </Link>
-      )}
+      <Link href="/fund/setup" className="m-btn-ghost m-btn-sm mb-0.5">
+        + Add firm
+      </Link>
     </div>
   )
 }

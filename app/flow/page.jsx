@@ -232,9 +232,13 @@ function FlowContent() {
       subtitle={subtitleBits.join(' · ')}
       actions={(
         <div className="flex flex-wrap items-center gap-2">
-          {!watch && (
+          {!watch ? (
             <button type="button" onClick={handleWatch} className="m-btn-primary m-btn-sm">
               {watching ? 'Watching…' : 'Watch mandate'}
+            </button>
+          ) : (
+            <button type="button" onClick={loadFlow} disabled={loading} className="m-btn-ghost m-btn-sm">
+              Refresh
             </button>
           )}
           {summary.newCount > 0 && (
@@ -242,9 +246,6 @@ function FlowContent() {
               Mark seen
             </button>
           )}
-          <button type="button" onClick={loadFlow} disabled={loading} className="m-btn-ghost m-btn-sm">
-            Refresh
-          </button>
           {feedRows.length > 0 && (
             <FlowDigestCard
               fundName={fund?.fundName || 'Fund'}
@@ -257,7 +258,7 @@ function FlowContent() {
         </div>
       )}
     >
-      <WorkspacePage width="wide">
+      <WorkspacePage width="wide" className="!max-w-none">
         {flowMeta?.coverageBanner && (
           <div className="m-alert-warn mb-4">
             <p className="text-[13px] font-semibold">{flowMeta.coverageBanner.title}</p>
@@ -266,21 +267,29 @@ function FlowContent() {
         )}
 
         {companies?.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center gap-1.5">
-            {FLOW_SOURCE_FILTERS.map(f => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setSourceFilter(f.id)}
-                className={sourceFilter === f.id ? 'm-btn-primary m-btn-sm' : 'm-btn-ghost m-btn-sm'}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="mb-4 flex flex-wrap items-center gap-4 border-b pb-3" style={{ borderColor: 'var(--m-border)' }}>
+            <div className="flex flex-wrap items-center gap-1">
+              {FLOW_SOURCE_FILTERS.map(f => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSourceFilter(f.id)}
+                  className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition ${
+                    sourceFilter === f.id
+                      ? 'text-[color:var(--m-text)]'
+                      : 'text-[color:var(--m-muted)] hover:text-[color:var(--m-text)]'
+                  }`}
+                  style={sourceFilter === f.id ? { background: 'var(--m-surface)', boxShadow: 'inset 0 0 0 1px var(--m-border-strong)' } : undefined}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               onClick={() => setBriefableOnly(v => !v)}
-              className={briefableOnly ? 'm-btn-primary m-btn-sm' : 'm-btn-ghost m-btn-sm'}
+              className="text-[13px] font-medium"
+              style={{ color: briefableOnly ? 'var(--m-accent)' : 'var(--m-muted)' }}
               title="Hide founder-only rows that need a domain before Brief"
             >
               Brief-ready ({briefReadyCount})
@@ -302,7 +311,7 @@ function FlowContent() {
             <div className="mb-2 text-[13px] font-medium" style={{ color: 'var(--m-muted)' }}>
               {summary.newCount} new since last visit
             </div>
-            <div className="m-card overflow-hidden m-magic-table">
+            <div className="overflow-hidden m-magic-table" style={{ background: 'var(--m-surface)', border: '1px solid var(--m-border)', borderRadius: 'var(--m-radius)' }}>
               <SourceTable
                 companies={newRows}
                 onGenerateMemo={briefCompany}
@@ -318,7 +327,7 @@ function FlowContent() {
         )}
 
         {feedRows.length > 0 && (
-          <div className="m-card overflow-hidden m-magic-table">
+          <div className="overflow-hidden m-magic-table" style={{ background: 'var(--m-surface)', border: '1px solid var(--m-border)', borderRadius: 'var(--m-radius)' }}>
             <SourceTable
               companies={feedRows}
               onGenerateMemo={briefCompany}
