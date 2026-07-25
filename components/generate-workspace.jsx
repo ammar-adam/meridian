@@ -221,12 +221,10 @@ export default function GenerateWorkspace() {
     // Auto/Quick paint Instant first — Perplexity only required for Deep.
     const perplexityRequired = mode === 'deep'
 
-    if (apiHealth && !apiHealth.features?.aiGeneration) {
-      setError('API keys not configured — add ANTHROPIC_API_KEY to .env.local')
-      return
-    }
+    // Don't hard-block on /api/health — preview/local can report false negatives
+    // while staging already has keys. Fail on the generate call instead.
     if (apiHealth && perplexityRequired && !apiHealth.features?.deepResearch) {
-      setError('PERPLEXITY_API_KEY required for Deep research — or use Auto/Instant')
+      setError('Deep research needs Perplexity configured — switch to Auto or Instant')
       return
     }
 
@@ -429,17 +427,8 @@ export default function GenerateWorkspace() {
         </DialogContent>
       </Dialog>
 
-      <WorkspacePage width="narrow">
-        {apiHealth && !apiHealth.features?.aiGeneration && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertTitle>API key missing</AlertTitle>
-            <AlertDescription>
-              Configure ANTHROPIC_API_KEY in `.env.local` before generating briefs.
-            </AlertDescription>
-          </Alert>
-        )}
-
-        <WorkspaceSection title="Company URL" panel>
+      <WorkspacePage width="medium" className="max-w-xl">
+        <WorkspaceSection title="Company URL" description="Paste a domain — Meridian builds a fund-native brief against your mandate." panel>
           {needsDomainHint && (
             <Alert className="mb-4">
               <AlertTitle>Add a website for {needsDomainHint.name}</AlertTitle>

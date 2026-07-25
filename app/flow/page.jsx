@@ -259,19 +259,12 @@ function FlowContent() {
         </>
       )}
     >
-      <WorkspacePage width="full">
-        {flowMeta?.coverageBanner && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertTitle>{flowMeta.coverageBanner.title}</AlertTitle>
-            <AlertDescription>{flowMeta.coverageBanner.detail}</AlertDescription>
-          </Alert>
-        )}
-
+      <div className="flex h-full min-h-0 flex-col">
         {companies?.length > 0 && (
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e7eb] bg-white px-5 py-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <Tabs value={viewFilter} onValueChange={setViewFilter}>
-                <TabsList className="h-8">
+                <TabsList className="h-8 bg-[#f3f4f6]">
                   <TabsTrigger value="all" className="h-7 px-2.5 text-[12px]">
                     All
                   </TabsTrigger>
@@ -284,7 +277,7 @@ function FlowContent() {
                 </TabsList>
               </Tabs>
               <Tabs value={sourceFilter} onValueChange={setSourceFilter}>
-                <TabsList className="h-8">
+                <TabsList className="h-8 bg-[#f3f4f6]">
                   {FLOW_SOURCE_FILTERS.map(f => (
                     <TabsTrigger key={f.id} value={f.id} className="h-7 px-2.5 text-[12px]">
                       {f.label}
@@ -296,19 +289,28 @@ function FlowContent() {
           </div>
         )}
 
+        <div className="flex-1 px-0">
+        {flowMeta?.coverageBanner && (
+          <Alert variant="destructive" className="mx-5 mt-4">
+            <AlertTitle>{flowMeta.coverageBanner.title}</AlertTitle>
+            <AlertDescription>{flowMeta.coverageBanner.detail}</AlertDescription>
+          </Alert>
+        )}
+
         {error && (
-          <Alert variant="destructive" className="mb-4">
+          <Alert variant="destructive" className="mx-5 mt-4">
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
 
         {loading && !companies && (
-          <div className="overflow-hidden rounded-lg border bg-card">
+          <div className="border-b bg-white">
             <div className="space-y-0 divide-y">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 px-4 py-3">
+                <div key={i} className="flex items-center gap-4 px-5 py-3">
+                  <Skeleton className="h-7 w-7 rounded-md" />
                   <Skeleton className="h-4 w-40" />
-                  <Skeleton className="h-5 w-8" />
+                  <Skeleton className="h-4 w-8" />
                   <Skeleton className="h-4 w-16" />
                   <Skeleton className="h-4 w-24" />
                   <Skeleton className="ml-auto h-7 w-14" />
@@ -319,7 +321,7 @@ function FlowContent() {
         )}
 
         {feedRows.length > 0 && (
-          <div className="overflow-hidden rounded-lg border bg-card">
+          <div className="border-b bg-white">
             <SourceTable
               companies={feedRows}
               onGenerateMemo={briefCompany}
@@ -333,36 +335,41 @@ function FlowContent() {
         )}
 
         {!loading && companies?.length === 0 && (
-          <EmptyState
-            title="No community matches yet"
-            description="Expand your thesis geography toward Canada / Ontario, or run Discover for a broader search."
-            primaryHref="/discover"
-            primaryLabel="Open Discover"
-            secondaryHref="/fund"
-            secondaryLabel="Edit mandate"
-          />
+          <div className="px-5">
+            <EmptyState
+              title="No community matches yet"
+              description="Expand your thesis geography toward Canada / Ontario, or run Discover for a broader search."
+              primaryHref="/discover"
+              primaryLabel="Open Discover"
+              secondaryHref="/fund"
+              secondaryLabel="Edit mandate"
+            />
+          </div>
         )}
 
         {!loading && companies?.length > 0 && feedRows.length === 0 && (
-          <EmptyState
-            title="No rows match this filter"
-            description={
-              viewFilter === 'briefable'
-                ? 'Brief-ready shows only companies with a domain. Switch to All to see founder-only rows.'
-                : viewFilter === 'new'
-                  ? 'Nothing new since your last visit. Switch to All or refresh the watch.'
-                  : 'No companies match this source filter.'
-            }
-            primaryLabel="Clear filters"
-            onPrimary={() => {
-              setViewFilter('all')
-              setSourceFilter('all')
-            }}
-            secondaryHref="/discover"
-            secondaryLabel="Open Discover"
-          />
+          <div className="px-5">
+            <EmptyState
+              title="No rows match this filter"
+              description={
+                viewFilter === 'briefable'
+                  ? 'Brief-ready shows only companies with a domain. Switch to All to see founder-only rows.'
+                  : viewFilter === 'new'
+                    ? 'Nothing new since your last visit. Switch to All or refresh the watch.'
+                    : 'No companies match this source filter.'
+              }
+              primaryLabel="Clear filters"
+              onPrimary={() => {
+                setViewFilter('all')
+                setSourceFilter('all')
+              }}
+              secondaryHref="/discover"
+              secondaryLabel="Open Discover"
+            />
+          </div>
         )}
-      </WorkspacePage>
+        </div>
+      </div>
     </WorkspaceShell>
   )
 }

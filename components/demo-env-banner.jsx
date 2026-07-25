@@ -13,14 +13,7 @@ export default function DemoEnvBanner() {
   if (!show) return null
 
   return (
-    <div
-      className="border-b px-4 py-1 text-center text-[11px]"
-      style={{
-        borderColor: 'var(--m-border)',
-        background: 'var(--m-surface)',
-        color: 'var(--m-muted-2)',
-      }}
-    >
+    <div className="border-b border-[#e5e7eb] bg-white px-4 py-1 text-center text-[11px] text-[#9ca3af]">
       {DEMO_LABEL}
       <span> · feedback build</span>
     </div>

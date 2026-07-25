@@ -65,28 +65,26 @@ function useFundContext(onChange) {
 export function FundSwitcher({ onChange, variant = 'bar' }) {
   const { funds, fund, activeId, strategyId, changeFirm, changeVehicle } = useFundContext(onChange)
   const strategies = fund?.strategies || []
-  const dark = variant === 'sidebar'
+  const sidebar = variant === 'sidebar'
 
   if (funds.length === 0) {
     return (
-      <div className={dark ? 'space-y-1.5' : 'flex flex-wrap items-center gap-2'}>
-        <span className={dark ? 'text-[12px] text-white/40' : 'text-[12px] text-muted-foreground'}>
-          No firm yet
-        </span>
-        <Button asChild size="sm" variant={dark ? 'ghost' : 'outline'} className={dark ? 'h-7 px-2 text-white/80 hover:bg-white/10 hover:text-white' : ''}>
+      <div className={sidebar ? 'space-y-1.5' : 'flex flex-wrap items-center gap-2'}>
+        <span className="text-[12px] text-muted-foreground">No firm yet</span>
+        <Button asChild size="sm" variant="outline" className="h-7">
           <Link href="/fund/setup">Add firm</Link>
         </Button>
       </div>
     )
   }
 
-  if (dark) {
+  if (sidebar) {
     return (
       <div className="space-y-1.5">
         <Select value={activeId} onValueChange={changeFirm}>
           <SelectTrigger
             aria-label="Active firm"
-            className="h-8 border-white/12 bg-white/[0.06] text-[12px] text-white shadow-none focus:ring-white/20 [&>svg]:text-white/50"
+            className="h-9 border-[#e5e7eb] bg-white text-[12px] font-medium text-[#111827] shadow-none focus:ring-[#1a4537]/30"
           >
             <SelectValue placeholder="Select firm" />
           </SelectTrigger>
@@ -100,7 +98,7 @@ export function FundSwitcher({ onChange, variant = 'bar' }) {
           <Select value={strategyId || strategies[0]?.id} onValueChange={changeVehicle}>
             <SelectTrigger
               aria-label="Active fund vehicle"
-              className="h-7 border-white/10 bg-white/[0.04] text-[11px] text-white/70 shadow-none focus:ring-white/20 [&>svg]:text-white/40"
+              className="h-8 border-[#e5e7eb] bg-white text-[11px] text-[#4b5563] shadow-none focus:ring-[#1a4537]/30"
             >
               <SelectValue placeholder="Vehicle" />
             </SelectTrigger>

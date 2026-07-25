@@ -133,7 +133,7 @@ export default function SourceTable({
   return (
     <div>
       {(showExport || onBatchBrief) && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-b px-3 py-2">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[#e5e7eb] bg-[#fafafa] px-5 py-2">
           {onBatchBrief && (
             <Button type="button" variant="ghost" size="sm" onClick={togglePowerBatch}>
               {powerBatch ? 'Hide batch' : 'Batch'}
@@ -186,12 +186,12 @@ export default function SourceTable({
                 />
               </TableHead>
             )}
-            <TableHead className="h-9 min-w-[220px] px-3 text-[11px]">Company</TableHead>
-            <TableHead className="h-9 w-16 px-3 text-[11px]">Fit</TableHead>
-            <TableHead className="h-9 w-28 px-3 text-[11px]">Stage</TableHead>
-            <TableHead className="h-9 w-32 px-3 text-[11px]">Geo</TableHead>
-            <TableHead className="h-9 w-36 px-3 text-[11px]">Source</TableHead>
-            <TableHead className="h-9 w-28 px-3 text-right text-[11px]">Actions</TableHead>
+            <TableHead className="h-9 min-w-[220px] px-5 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Company</TableHead>
+            <TableHead className="h-9 w-16 px-3 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Fit</TableHead>
+            <TableHead className="h-9 w-28 px-3 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Stage</TableHead>
+            <TableHead className="h-9 w-32 px-3 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Geo</TableHead>
+            <TableHead className="h-9 w-36 px-3 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Source</TableHead>
+            <TableHead className="h-9 w-28 px-5 text-right text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -201,9 +201,9 @@ export default function SourceTable({
             const domain = (c.domain || c.url || '').replace(/^https?:\/\//, '').split('/')[0]
             const isNew = c?.isNew || c?.flowBadge === 'new'
             return (
-              <TableRow key={`${c.name}-${i}`} className="h-11">
+              <TableRow key={`${c.name}-${i}`} className="h-12 border-[#f3f4f6] hover:bg-[#f8faf9]">
                 {powerBatch && (
-                  <TableCell className="px-3 py-2">
+                  <TableCell className="px-5 py-2">
                     <Checkbox
                       checked={selected.has(c.name)}
                       onCheckedChange={() => toggle(c.name)}
@@ -211,36 +211,46 @@ export default function SourceTable({
                     />
                   </TableCell>
                 )}
-                <TableCell className="px-3 py-2">
-                  <div className="flex items-baseline gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onGenerateMemo(c)}
-                      disabled={!flowReady}
-                      className="text-left text-[13px] font-medium text-foreground hover:underline disabled:opacity-50"
-                      title={briefable ? domain || 'Brief' : flowReady ? 'Add a domain to brief' : 'No domain or founder'}
+                <TableCell className="px-5 py-2">
+                  <div className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden
+                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#eef2f0] text-[11px] font-semibold text-[#1a4537]"
                     >
-                      {c.name}
-                    </button>
-                    {isNew && (
-                      <Badge variant="outline" className="border-primary/25 px-1.5 py-0 text-[10px] text-primary">
-                        New
-                      </Badge>
-                    )}
+                      {(c.name?.[0] || '?').toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onGenerateMemo(c)}
+                          disabled={!flowReady}
+                          className="text-left text-[13px] font-medium text-[#111827] hover:underline disabled:opacity-50"
+                          title={briefable ? domain || 'Brief' : flowReady ? 'Add a domain to brief' : 'No domain or founder'}
+                        >
+                          {c.name}
+                        </button>
+                        {isNew && (
+                          <Badge variant="outline" className="border-[#1a4537]/25 px-1.5 py-0 text-[10px] text-[#1a4537]">
+                            New
+                          </Badge>
+                        )}
+                      </div>
+                      {domain && (
+                        <div className="mt-0.5 font-mono text-[10px] text-[#6b7280]">{domain}</div>
+                      )}
+                      {!compact && c.description && (
+                        <div className="mt-1 max-w-md text-xs leading-snug text-[#6b7280]">
+                          {c.description}
+                        </div>
+                      )}
+                      {(c.personName || c.provenance) && (
+                        <div className="mt-0.5 text-[10px] text-[#9ca3af]">
+                          {[c.personName, c.provenance].filter(Boolean).join(' · ')}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  {domain && (
-                    <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">{domain}</div>
-                  )}
-                  {!compact && c.description && (
-                    <div className="mt-1 max-w-md text-xs leading-snug text-muted-foreground">
-                      {c.description}
-                    </div>
-                  )}
-                  {(c.personName || c.provenance) && (
-                    <div className="mt-0.5 text-[10px] text-muted-foreground">
-                      {[c.personName, c.provenance].filter(Boolean).join(' · ')}
-                    </div>
-                  )}
                 </TableCell>
                 <TableCell className="px-3 py-2">
                   <FitBadge score={c.fitScore} reasons={c.matchReasons} />
@@ -260,14 +270,14 @@ export default function SourceTable({
                     </div>
                   )}
                 </TableCell>
-                <TableCell className="px-3 py-2 text-right">
+                <TableCell className="px-5 py-2 text-right">
                   <div className="inline-flex items-center justify-end gap-0.5">
                     <Button
                       size="sm"
                       variant={briefable ? 'default' : 'outline'}
                       disabled={!flowReady}
                       onClick={() => onGenerateMemo(c)}
-                      className="h-7 px-2.5 text-[11px]"
+                      className={briefable ? 'h-7 bg-[#1a4537] px-2.5 text-[11px] hover:bg-[#123328]' : 'h-7 px-2.5 text-[11px]'}
                       title={briefable ? 'Generate brief' : flowReady ? 'Add domain on Brief page' : 'Needs domain or founder'}
                     >
                       {briefable ? 'Brief' : flowReady ? 'Add domain' : '—'}
