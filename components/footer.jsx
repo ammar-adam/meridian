@@ -17,9 +17,9 @@ export default function Footer() {
           <div className="m-logo text-[12px]">M</div>
           <span className="text-[14px]" style={{ color: 'var(--ml-text)', fontFamily: 'var(--m-serif)' }}>Meridian</span>
         </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-medium">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-medium" style={{ color: 'var(--ml-muted)' }}>
           {links.map(l => (
-            <a key={l.href} href={l.href} className="m-footer-link">
+            <a key={l.href} href={l.href} className="transition hover:text-white" style={{ color: 'inherit' }}>
               {l.label}
             </a>
           ))}

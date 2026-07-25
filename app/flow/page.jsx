@@ -2,9 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import WorkspaceShell from '@/components/workspace-shell'
-import WorkspacePage, { WorkspaceSection } from '@/components/workspace-page'
+import WorkspacePage from '@/components/workspace-page'
 import PageLoader from '@/components/page-loader'
 import SourceTable from '@/components/source-table'
 import EmptyState from '@/components/empty-state'
@@ -24,30 +23,11 @@ import {
   annotateFlowCompanies,
   sortFlowCompanies,
   markSeen,
-  getLastVisit,
   flowSummary,
 } from '@/lib/mandate-watch'
-import { coverageSummary } from '@/lib/coverage-proof'
-import { reachabilitySummary } from '@/lib/reachability'
-import { ledgerSummary } from '@/lib/freshness-ledger'
 import FlowDigestCard from '@/components/flow-digest-card'
-import FlowWatchAlerts from '@/components/flow-watch-alerts'
 import { FLOW_SOURCE_FILTERS, filterBySourceType } from '@/lib/source-type'
 import { computeFlowFeedStats } from '@/lib/flow-feed-stats'
-
-function formatVisit(iso) {
-  if (!iso) return null
-  try {
-    return new Date(iso).toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    })
-  } catch {
-    return null
-  }
-}
 
 function FlowContent() {
   const router = useRouter()
@@ -57,7 +37,6 @@ function FlowContent() {
   const [flowMeta, setFlowMeta] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [lastVisit, setLastVisit] = useState(null)
   const [watching, setWatching] = useState(false)
   const [sourceFilter, setSourceFilter] = useState('all')
   const [briefableOnly, setBriefableOnly] = useState(false)
@@ -67,10 +46,8 @@ function FlowContent() {
     setFund(profile)
     if (profile) {
       setWatch(getWatchForFund(profile.id))
-      setLastVisit(getLastVisit(profile.id))
     } else {
       setWatch(null)
-      setLastVisit(null)
     }
   }, [])
 
@@ -110,7 +87,6 @@ function FlowContent() {
       )
       setCompanies(annotated)
       setFlowMeta(data.meta || null)
-      setLastVisit(getLastVisit(profile.id))
     } catch (err) {
       setError(err.message || 'Failed to load deal flow')
     } finally {
@@ -159,7 +135,6 @@ function FlowContent() {
     setWatching(true)
     // Baseline: everything currently in the feed is "seen" so future cohort adds show as New.
     if (companies?.length) markSeen(profile.id, companies)
-    setLastVisit(getLastVisit(profile.id))
     setCompanies(sortFlowCompanies(annotateFlowCompanies(companies || [], { fundId: profile.id })))
     setTimeout(() => setWatching(false), 2000)
   }
@@ -169,7 +144,6 @@ function FlowContent() {
     if (!profile || !companies) return
     markSeen(profile.id, companies)
     setCompanies(sortFlowCompanies(annotateFlowCompanies(companies, { fundId: profile.id })))
-    setLastVisit(getLastVisit(profile.id))
   }
 
   function briefCompany(company) {
@@ -214,9 +188,6 @@ function FlowContent() {
 
   const summary = useMemo(() => flowSummary(companies || []), [companies])
   const feedStats = useMemo(() => computeFlowFeedStats(companies || []), [companies])
-  const coverage = useMemo(() => feedStats.coverage || coverageSummary(companies || []), [companies, feedStats])
-  const reach = useMemo(() => feedStats.reach || reachabilitySummary(companies || []), [companies, feedStats])
-  const ledger = useMemo(() => feedStats.ledger || ledgerSummary(companies || []), [companies, feedStats])
   const newRows = useMemo(() => (companies || []).filter(c => c.isNew), [companies])
   const filteredRows = useMemo(
     () => filterBySourceType(companies || [], sourceFilter),
@@ -249,98 +220,53 @@ function FlowContent() {
     )
   }
 
+  const subtitleBits = [
+    fund?.fundName,
+    summary.total ? `${summary.total} companies` : null,
+    summary.newCount ? `${summary.newCount} new` : null,
+  ].filter(Boolean)
+
   return (
     <WorkspaceShell
       title="Deal Flow"
-      subtitle={
-        [
-          fund?.fundName,
-          summary.total ? `${summary.total} companies` : null,
-          coverage.communityFirst ? `${coverage.communityFirst} verified misses` : null,
-          (coverage.communitySourced || 0) > 0 ? `${coverage.communitySourced} community-sourced` : null,
-          reach.direct ? `${reach.direct} direct-reach` : null,
-          summary.newCount ? `${summary.newCount} new` : null,
-          lastVisit ? `seen ${formatVisit(lastVisit)}` : 'first check',
-        ].filter(Boolean).join(' · ')
-      }
+      subtitle={subtitleBits.join(' · ')}
       actions={(
-        <div className="flex flex-wrap gap-2">
-          {watch ? (
-            <span className="m-btn-ghost m-btn-sm text-[color:var(--m-accent)]">Watching mandate</span>
-          ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          {!watch && (
             <button type="button" onClick={handleWatch} className="m-btn-primary m-btn-sm">
-              {watching ? 'Watching…' : 'Watch this mandate'}
+              {watching ? 'Watching…' : 'Watch mandate'}
+            </button>
+          )}
+          {summary.newCount > 0 && (
+            <button type="button" onClick={handleMarkSeen} className="m-btn-ghost m-btn-sm">
+              Mark seen
             </button>
           )}
           <button type="button" onClick={loadFlow} disabled={loading} className="m-btn-ghost m-btn-sm">
             Refresh
           </button>
-          {summary.newCount > 0 && (
-            <button type="button" onClick={handleMarkSeen} className="m-btn-secondary m-btn-sm">
-              Mark all seen
-            </button>
+          {feedRows.length > 0 && (
+            <FlowDigestCard
+              fundName={fund?.fundName || 'Fund'}
+              thesis={thesisText}
+              companies={companies || []}
+              feedStats={feedStats}
+              compact
+            />
           )}
         </div>
       )}
     >
       <WorkspacePage width="wide">
-        <div className="m-flow-hero mb-6">
-          <p className="m-kicker mb-1">Deal Flow</p>
-          <h2 className="text-[20px] font-semibold tracking-tight text-[color:var(--m-text)]">
-            Companies matched to your mandate — with receipts.
-          </h2>
-          <p className="mt-2 max-w-2xl text-[14px] leading-relaxed" style={{ color: 'var(--m-muted)' }}>
-            Ranked by thesis overlap and freshness. We only claim index absence where a dated check exists.
-          </p>
-          {flowMeta?.coverageBanner && (
-            <div className="m-alert-warn mt-4">
-              <p className="text-[13px] font-semibold">{flowMeta.coverageBanner.title}</p>
-              <p className="mt-1 text-[13px] leading-relaxed opacity-90">{flowMeta.coverageBanner.detail}</p>
-              <p className="mt-1 text-[12px] leading-relaxed opacity-75">{flowMeta.coverageBanner.expanding}</p>
-            </div>
-          )}
-          {flowMeta?.thinRowsHidden > 0 && (
-            <p className="mt-2 text-[12px]" style={{ color: 'var(--m-muted-2)' }}>
-              {flowMeta.thinRowsHidden} thin rows hidden (no domain or founder) — expand sources or add domains to brief them.
-            </p>
-          )}
-          {feedRows.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span className="m-stat-pill m-stat-pill-success">
-                {(coverage.communitySourced || 0) + (coverage.communityFirst || 0)}/{coverage.total} community-sourced
-              </span>
-              {ledger.verifiedMiss > 0 && (
-                <span className="m-stat-pill m-stat-pill-accent">{ledger.verifiedMiss} verified index misses</span>
-              )}
-              {flowMeta?.match?.strongMatches != null && (
-                <span className="m-stat-pill">{flowMeta.match.strongMatches} strong matches</span>
-              )}
-              {summary.newCount > 0 && (
-                <span className="m-stat-pill">{summary.newCount} new</span>
-              )}
-            </div>
-          )}
-        </div>
-
-        {flowMeta?.watchEvents?.length > 0 && (
-          <FlowWatchAlerts
-            watchEvents={flowMeta.watchEvents}
-            webhooks={flowMeta.webhooks}
-          />
-        )}
-
-        {feedRows.length > 0 && (
-          <FlowDigestCard
-            fundName={fund?.fundName || 'Fund'}
-            thesis={thesisText}
-            companies={companies || []}
-            feedStats={feedStats}
-          />
+        {flowMeta?.coverageBanner && (
+          <div className="m-alert-warn mb-4">
+            <p className="text-[13px] font-semibold">{flowMeta.coverageBanner.title}</p>
+            <p className="mt-1 text-[13px] leading-relaxed opacity-90">{flowMeta.coverageBanner.detail}</p>
+          </div>
         )}
 
         {companies?.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className="text-[12px]" style={{ color: 'var(--m-muted)' }}>Source filter</span>
+          <div className="mb-4 flex flex-wrap items-center gap-1.5">
             {FLOW_SOURCE_FILTERS.map(f => (
               <button
                 key={f.id}
@@ -351,7 +277,6 @@ function FlowContent() {
                 {f.label}
               </button>
             ))}
-            <span className="mx-1 text-[color:var(--m-muted-2)]">|</span>
             <button
               type="button"
               onClick={() => setBriefableOnly(v => !v)}
@@ -360,11 +285,6 @@ function FlowContent() {
             >
               Brief-ready ({briefReadyCount})
             </button>
-            {(sourceFilter !== 'all' || briefableOnly) && feedRows.length !== companies.length && (
-              <span className="text-[12px]" style={{ color: 'var(--m-muted-2)' }}>
-                {feedRows.length} of {companies.length} shown
-              </span>
-            )}
           </div>
         )}
 
@@ -378,10 +298,10 @@ function FlowContent() {
         )}
 
         {summary.newCount > 0 && (
-          <WorkspaceSection
-            title={`${summary.newCount} new since last visit`}
-            description="Mark seen when you’ve skimmed — next visit only shows true deltas."
-          >
+          <div className="mb-6">
+            <div className="mb-2 text-[13px] font-medium" style={{ color: 'var(--m-muted)' }}>
+              {summary.newCount} new since last visit
+            </div>
             <div className="m-card overflow-hidden m-magic-table">
               <SourceTable
                 companies={newRows}
@@ -391,27 +311,24 @@ function FlowContent() {
                 emptyReason="No new companies"
                 fundName={fund?.fundName}
                 thesis={thesisText}
+                compact
               />
             </div>
-          </WorkspaceSection>
+          </div>
         )}
 
         {feedRows.length > 0 && (
-          <WorkspaceSection
-            title={summary.newCount > 0 ? 'Full mandate feed' : 'Your mandate feed'}
-            description={watch?.thesis?.slice(0, 160) || 'Community companies matching this fund'}
-          >
-            <div className="m-card overflow-hidden m-magic-table">
-              <SourceTable
-                companies={feedRows}
-                onGenerateMemo={briefCompany}
-                onCompanyUpdate={handleCompanyUpdate}
-                batchRunning={false}
-                fundName={fund?.fundName}
-                thesis={thesisText}
-              />
-            </div>
-          </WorkspaceSection>
+          <div className="m-card overflow-hidden m-magic-table">
+            <SourceTable
+              companies={feedRows}
+              onGenerateMemo={briefCompany}
+              onCompanyUpdate={handleCompanyUpdate}
+              batchRunning={false}
+              fundName={fund?.fundName}
+              thesis={thesisText}
+              compact
+            />
+          </div>
         )}
 
         {!loading && companies?.length === 0 && (
@@ -442,11 +359,6 @@ function FlowContent() {
             secondaryLabel="Open Discover"
           />
         )}
-
-        <p className="mt-8 text-center text-[12px]" style={{ color: 'var(--m-muted-2)' }}>
-          Prefer a one-off search?{' '}
-          <Link href="/discover" className="font-medium text-[color:var(--m-accent)] hover:underline">Discover →</Link>
-        </p>
       </WorkspacePage>
     </WorkspaceShell>
   )

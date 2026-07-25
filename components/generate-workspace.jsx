@@ -357,7 +357,7 @@ export default function GenerateWorkspace() {
             <ul className="mb-4 space-y-2">
               {STEPS.map(step => (
                 <li key={step.id} className="flex items-center gap-2 font-mono text-[11px]">
-                  <span style={{ color: stepStatus[step.id] === 'done' ? '#059669' : stepStatus[step.id] === 'active' ? 'var(--m-text)' : 'var(--m-muted-2)' }}>
+                  <span style={{ color: stepStatus[step.id] === 'done' ? 'var(--m-accent)' : stepStatus[step.id] === 'active' ? 'var(--m-text)' : 'var(--m-muted-2)' }}>
                     {stepStatus[step.id] === 'done' ? '✓' : stepStatus[step.id] === 'active' ? '…' : '·'}
                   </span>
                   <span>{step.label}</span>
@@ -395,60 +395,22 @@ export default function GenerateWorkspace() {
           </p>
         )}
 
-        <WorkspaceSection
-          title="Company URL"
-          description="Drop a URL, contact export, or company list — we handle the rest."
-        >
+        <WorkspaceSection title="Company URL">
           {needsDomainHint && (
             <div className="m-alert-warn mb-4">
               <p className="font-medium">Add a website for {needsDomainHint.name}</p>
               <p className="mt-1 opacity-80">
                 {needsDomainHint.founder
-                  ? `We have founder ${needsDomainHint.founder} from community sources, but need a live domain to scrape and brief.`
+                  ? `Founder ${needsDomainHint.founder} is on file — need a live domain to brief.`
                   : 'This company needs a live domain before Meridian can build a brief.'}
               </p>
             </div>
           )}
           {cachedResearch?.sections?.length > 0 && !loading && (
-            <div className="mb-4 rounded-lg border border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)] px-4 py-3 text-[13px] text-[color:var(--m-accent)]">
-              <p className="font-medium">Cached research on file</p>
-              <p className="mt-1">
-                {cachedResearch.sections.length} section{cachedResearch.sections.length === 1 ? '' : 's'} from a prior brief
-                {' '}({cachedResearch.sections.map(s => s.section).slice(0, 4).join(', ')})
-                — we&apos;ll warm-start instead of restarting from zero.
-              </p>
-            </div>
+            <p className="m-alert-info mb-4">
+              Cached research ready ({cachedResearch.sections.length} sections) — warm start.
+            </p>
           )}
-          <IntakeDropzone
-            compact
-            className="mb-4"
-            onIntake={(payload) => {
-              if (payload.kind === 'company_urls') {
-                if (payload.companyUrls.length > 1) {
-                  sessionStorage.setItem('meridian_batch_urls', JSON.stringify(payload.companyUrls))
-                  router.push('/lists')
-                  return
-                }
-                setUrl(payload.companyUrls[0])
-                return
-              }
-              if (payload.kind === 'pipeline' && payload.pipeline?.length > 1) {
-                const urls = payload.pipeline.map(c => c.url || (c.domain ? `https://${c.domain}` : '')).filter(Boolean)
-                sessionStorage.setItem('meridian_batch_urls', JSON.stringify(urls))
-                router.push('/lists')
-                return
-              }
-              if (payload.kind === 'company_url') {
-                setUrl(payload.companyUrls[0])
-                return
-              }
-              if (payload.kind === 'pipeline' && payload.pipeline?.[0]) {
-                const c = payload.pipeline[0]
-                setUrl(c.url || (c.domain ? `https://${c.domain}` : ''))
-              }
-            }}
-            hint="Company URL, .vcf contacts, or pasted list"
-          />
           <form id="generate-form" onSubmit={handleGenerate}>
             <input
               id="company-url"
@@ -463,22 +425,50 @@ export default function GenerateWorkspace() {
               className={displayUrlError ? 'm-input ring-1 ring-red-300' : 'm-input'}
             />
             {displayUrlError && (
-              <p className="mt-2 text-[12px] text-red-600">{displayUrlError}</p>
+              <p className="mt-2 text-[12px]" style={{ color: 'var(--m-danger)' }}>{displayUrlError}</p>
             )}
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-2">
+              <IntakeDropzone
+                compact
+                onIntake={(payload) => {
+                  if (payload.kind === 'company_urls') {
+                    if (payload.companyUrls.length > 1) {
+                      sessionStorage.setItem('meridian_batch_urls', JSON.stringify(payload.companyUrls))
+                      router.push('/lists')
+                      return
+                    }
+                    setUrl(payload.companyUrls[0])
+                    return
+                  }
+                  if (payload.kind === 'pipeline' && payload.pipeline?.length > 1) {
+                    const urls = payload.pipeline.map(c => c.url || (c.domain ? `https://${c.domain}` : '')).filter(Boolean)
+                    sessionStorage.setItem('meridian_batch_urls', JSON.stringify(urls))
+                    router.push('/lists')
+                    return
+                  }
+                  if (payload.kind === 'company_url') {
+                    setUrl(payload.companyUrls[0])
+                    return
+                  }
+                  if (payload.kind === 'pipeline' && payload.pipeline?.[0]) {
+                    const c = payload.pipeline[0]
+                    setUrl(c.url || (c.domain ? `https://${c.domain}` : ''))
+                  }
+                }}
+                hint="Or drop a URL, .vcf, or pasted list"
+              />
+            </div>
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {Object.values(RESEARCH_MODES).map(m => (
                 <button
                   key={m.id}
                   type="button"
                   disabled={loading}
                   onClick={() => setResearchMode(m.id)}
-                  className={`rounded-md px-3 py-1.5 text-[12px] font-medium ring-1 transition ${
-                    researchMode === m.id
-                      ? 'bg-[color:var(--m-accent)] text-white ring-[color:var(--m-accent)]'
-                      : 'bg-[color:var(--m-surface-2)] text-[color:var(--m-muted)] ring-[color:var(--m-border)] hover:bg-[color:var(--m-surface-3)]'
-                  }`}
+                  className={researchMode === m.id ? 'm-btn-primary m-btn-sm' : 'm-btn-ghost m-btn-sm'}
+                  title={m.hint}
                 >
-                  {m.label} · {m.hint}
+                  {m.label}
                 </button>
               ))}
             </div>
@@ -487,7 +477,7 @@ export default function GenerateWorkspace() {
                 scraped={previewScraped}
                 loading={loading}
                 researchMode={researchMode}
-                className="mt-4 mb-4"
+                className="mt-4"
               />
             )}
             <button type="submit" disabled={loading || !url.trim()} className="m-btn-primary mt-4 w-full">
@@ -496,28 +486,21 @@ export default function GenerateWorkspace() {
           </form>
 
           {existingBrief && !loading && (
-            <div className="mt-4 flex flex-col gap-3 rounded-lg border px-4 py-3" style={{ borderColor: 'var(--m-border)', background: 'var(--m-surface)' }}>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--m-border)' }}>
               <p className="text-[13px]" style={{ color: 'var(--m-muted)' }}>
-                Brief saved {formatBriefAge(existingBrief.savedAt)} — open existing or regenerate.
+                Brief saved {formatBriefAge(existingBrief.savedAt)}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => viewMemo(existingBrief.id)} className="m-btn-primary m-btn-sm">
+              <div className="flex gap-2">
+                <button type="button" onClick={() => viewMemo(existingBrief.id)} className="m-btn-secondary m-btn-sm">
                   Open
                 </button>
-                <button type="button" onClick={() => runPipeline(true)} className="m-btn-secondary m-btn-sm">
+                <button type="button" onClick={() => runPipeline(true)} className="m-btn-ghost m-btn-sm">
                   Regenerate
                 </button>
               </div>
             </div>
           )}
         </WorkspaceSection>
-
-        <p className="mt-6 text-center text-[13px]" style={{ color: 'var(--m-muted)' }}>
-          Need sourcing?{' '}
-          <Link href="/discover" className="font-medium hover:underline" style={{ color: 'var(--m-accent)' }}>
-            Run a thesis search in Discover →
-          </Link>
-        </p>
 
         {error && !loading && (
           <div className="mt-4 space-y-2">

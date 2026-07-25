@@ -55,12 +55,12 @@ export default function IntakeDropzone({
     }
   }
 
-  const idleBorder = isLanding ? 'var(--ml-line-strong)' : 'var(--m-border-strong)'
-  const idleBg = isLanding ? 'var(--ml-panel)' : 'var(--m-surface-2)'
+  const idleBorder = isLanding ? 'var(--ml-line-strong)' : 'var(--m-border)'
+  const idleBg = isLanding ? 'var(--ml-panel)' : 'transparent'
   const dragBorder = isLanding ? 'var(--ml-accent)' : 'var(--m-accent)'
   const dragBg = isLanding ? 'rgba(159, 227, 192, 0.1)' : 'var(--m-accent-soft)'
-  const titleColor = isLanding ? 'var(--ml-text)' : 'var(--m-text)'
-  const hintColor = isLanding ? 'var(--ml-muted)' : 'var(--m-muted)'
+  const titleColor = isLanding ? 'var(--ml-text)' : 'var(--m-muted)'
+  const hintColor = isLanding ? 'var(--ml-muted)' : 'var(--m-muted-2)'
 
   return (
     <div
@@ -69,24 +69,33 @@ export default function IntakeDropzone({
       onDrop={onDrop}
       onPaste={onPaste}
       tabIndex={0}
-      className={`rounded-lg border border-dashed transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--m-accent-soft)] ${
-        compact ? 'px-4 py-5' : 'px-6 py-8'
+      className={`rounded-md border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--m-accent-soft)] ${
+        compact ? 'px-3 py-2.5' : 'px-6 py-8'
       } ${className}`}
       style={{
         borderColor: dragging ? dragBorder : idleBorder,
         background: dragging ? dragBg : idleBg,
+        borderStyle: compact && !isLanding ? 'solid' : 'dashed',
       }}
     >
-      <div className="text-center">
-        <p
-          className={`font-medium ${compact ? 'text-[13px]' : 'text-[14px]'}`}
-          style={{ color: titleColor }}
-        >
-          {busy ? 'Reading…' : 'Drop or paste here'}
-        </p>
-        <p className={`mt-1 ${compact ? 'text-[11px]' : 'text-[12px]'}`} style={{ color: hintColor }}>
-          {hint}
-        </p>
+      <div className={compact && !isLanding ? 'text-left' : 'text-center'}>
+        {compact && !isLanding ? (
+          <p className="text-[12px]" style={{ color: hintColor }}>
+            {busy ? 'Reading…' : hint}
+          </p>
+        ) : (
+          <>
+            <p
+              className={`font-medium ${compact ? 'text-[13px]' : 'text-[14px]'}`}
+              style={{ color: titleColor }}
+            >
+              {busy ? 'Reading…' : 'Drop or paste here'}
+            </p>
+            <p className={`mt-1 ${compact ? 'text-[11px]' : 'text-[12px]'}`} style={{ color: hintColor }}>
+              {hint}
+            </p>
+          </>
+        )}
       </div>
     </div>
   )

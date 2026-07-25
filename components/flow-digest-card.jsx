@@ -2,15 +2,20 @@
 
 import { useMemo, useState } from 'react'
 import { buildFlowDigest, digestMailto } from '@/lib/flow-digest'
-import { computeFlowFeedStats, flowFeedStatsLine } from '@/lib/flow-feed-stats'
+import { computeFlowFeedStats } from '@/lib/flow-feed-stats'
 
 /**
- * Monday digest card — copy, email, optional Slack post.
+ * Monday digest — compact header control, or expanded card when needed.
  */
-export default function FlowDigestCard({ fundName, thesis, companies, feedStats: feedStatsProp }) {
+export default function FlowDigestCard({
+  fundName,
+  thesis,
+  companies,
+  feedStats: feedStatsProp,
+  compact = false,
+}) {
   const [copied, setCopied] = useState(false)
-  const [slackState, setSlackState] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(false)
 
   const digest = useMemo(
     () => buildFlowDigest({ fundName, thesis, companies: companies || [] }),
@@ -32,31 +37,42 @@ export default function FlowDigestCard({ fundName, thesis, companies, feedStats:
     }
   }
 
-  async function sendSlack() {
-    setBusy(true)
-    setSlackState(null)
-    try {
-      const res = await fetch('/api/digest', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          thesis,
-          fundContext: { fundName, thesis },
-          companies,
-          postSlack: true,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Digest failed')
-      setSlackState(data.slack?.sent ? 'sent' : (data.slack?.reason || 'not sent'))
-    } catch (err) {
-      setSlackState(err.message || 'failed')
-    } finally {
-      setBusy(false)
-    }
-  }
-
   if (!companies?.length) return null
+
+  if (compact) {
+    return (
+      <div className="relative">
+        <button type="button" onClick={() => setOpen(v => !v)} className="m-btn-secondary m-btn-sm">
+          Digest
+        </button>
+        {open && (
+          <div
+            className="absolute right-0 top-full z-20 mt-2 w-64 rounded-md border p-3 shadow-lg"
+            style={{
+              borderColor: 'var(--m-border)',
+              background: 'var(--m-surface)',
+              boxShadow: 'var(--m-shadow-lg)',
+            }}
+          >
+            <p className="text-[13px] font-medium" style={{ color: 'var(--m-text)' }}>
+              {digest.stats.newCount || digest.stats.freshCount || feedStats?.total || 0} to review
+            </p>
+            <p className="mt-1 text-[12px]" style={{ color: 'var(--m-muted)' }}>
+              Copy or email a Monday digest for {fundName}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={copyDigest} className="m-btn-primary m-btn-sm">
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+              <a href={digestMailto(digest)} className="m-btn-ghost m-btn-sm">
+                Email
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div
@@ -69,12 +85,9 @@ export default function FlowDigestCard({ fundName, thesis, companies, feedStats:
       }}
     >
       <p className="m-kicker mb-1">Monday digest</p>
-      <h3 className="text-[16px] font-semibold tracking-tight text-[color:var(--m-text)]">
-        {digest.stats.newCount || digest.stats.freshCount} companies worth a look for {fundName}
+      <h3 className="text-[16px] font-semibold tracking-tight" style={{ color: 'var(--m-text)' }}>
+        {digest.stats.newCount || digest.stats.freshCount} companies for {fundName}
       </h3>
-      <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>
-        {flowFeedStatsLine(feedStats)} · copy or Slack your team
-      </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={copyDigest} className="m-btn-primary m-btn-sm">
           {copied ? 'Copied' : 'Copy digest'}
@@ -82,15 +95,7 @@ export default function FlowDigestCard({ fundName, thesis, companies, feedStats:
         <a href={digestMailto(digest)} className="m-btn-secondary m-btn-sm">
           Email digest
         </a>
-        <button type="button" onClick={sendSlack} disabled={busy} className="m-btn-ghost m-btn-sm">
-          {busy ? 'Sending…' : 'Send to Slack'}
-        </button>
       </div>
-      {slackState && (
-        <p className="mt-2 text-[12px]" style={{ color: 'var(--m-muted)' }}>
-          Slack: {slackState}
-        </p>
-      )}
     </div>
   )
 }

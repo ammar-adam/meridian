@@ -75,33 +75,30 @@ function WelcomeContent() {
   return (
     <div className="min-h-screen" style={{ background: 'var(--m-bg)' }}>
       <header className="border-b px-6 py-4" style={{ background: 'var(--m-surface)', borderColor: 'var(--m-border)' }}>
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-2.5">
           <div className="m-logo text-[12px]">M</div>
           <span className="m-serif text-[17px] tracking-tight">Meridian</span>
-          <span className="text-[12px]" style={{ color: 'var(--m-muted)' }}>Staging</span>
         </Link>
       </header>
 
-      <main className="mx-auto w-full max-w-lg px-6 py-14 lg:py-20">
-        <p className="m-kicker mb-2">Sign in · staging</p>
+      <main className="mx-auto w-full max-w-md px-6 py-14 lg:py-20">
         <h1 className="text-[26px] font-semibold tracking-tight" style={{ color: 'var(--m-text)' }}>
           Who&apos;s investing?
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'var(--m-muted)' }}>
-          Clerk auth is off on this staging build. Name your firm — fund, family
-          office, angel, or company — and we match campus deal flow to that mandate.
+        <p className="mt-2 text-[15px] leading-relaxed" style={{ color: 'var(--m-muted)' }}>
+          Name your firm and mandate — we match campus deal flow to it.
         </p>
 
-        <form onSubmit={handleSubmit} className="m-card m-card-pad mt-8 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <div>
             <label className="m-label">I am a</label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {INVESTOR_TYPES.map(t => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setTypeId(t.id)}
-                  className={typeId === t.id ? 'm-btn-primary m-btn-sm' : 'm-btn-secondary m-btn-sm'}
+                  className={typeId === t.id ? 'm-btn-primary m-btn-sm' : 'm-btn-ghost m-btn-sm'}
                 >
                   {t.label}
                 </button>
@@ -111,7 +108,7 @@ function WelcomeContent() {
 
           <div>
             <label className="m-label" htmlFor="firm-name">
-              {typeId === 'angel' ? 'Your name' : 'Firm name'} *
+              {typeId === 'angel' ? 'Your name' : 'Firm name'}
             </label>
             <input
               id="firm-name"
@@ -134,7 +131,7 @@ function WelcomeContent() {
           </div>
 
           <div>
-            <label className="m-label" htmlFor="focus">What you invest in *</label>
+            <label className="m-label" htmlFor="focus">What you invest in</label>
             <textarea
               id="focus"
               value={focus}
@@ -148,7 +145,7 @@ function WelcomeContent() {
           </div>
 
           <div>
-            <label className="m-label" htmlFor="geo">Geography (optional)</label>
+            <label className="m-label" htmlFor="geo">Geography <span style={{ color: 'var(--m-muted-2)' }}>(optional)</span></label>
             <input
               id="geo"
               value={geography}
@@ -166,10 +163,10 @@ function WelcomeContent() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-[13px]" style={{ color: 'var(--m-muted)' }}>
-          Recording a scripted demo?{' '}
-          <Link href="/demo" className="font-medium underline-offset-2 hover:underline" style={{ color: 'var(--m-accent)' }}>
-            Load Meridian Ventures demo kit
+        <p className="mt-8 text-center text-[13px]" style={{ color: 'var(--m-muted-2)' }}>
+          Scripted demo?{' '}
+          <Link href="/demo" className="m-link">
+            Load Meridian Ventures
           </Link>
         </p>
       </main>

@@ -12,34 +12,46 @@ export default function LandingPage() {
         <div className="relative z-10 flex flex-1 flex-col">
           <Nav variant="landing" />
 
-          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 pb-10 pt-8 text-center sm:pb-14 sm:pt-10">
-            <h1 className="m-landing-brand">Meridian</h1>
-            <p className="m-landing-headline mt-5">
-              Deal velocity, <em>with receipts.</em>
-            </p>
-            <p className="m-landing-lead mx-auto">
-              School ecosystems matched to your firm&apos;s mandate — campus
-              companies, founders, and dated proof you can defend.
-            </p>
-            <div className="m-landing-cta mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a href="/welcome?next=/flow" className="m-btn-invert">
-                Sign in →
-              </a>
-              <a href="/pilot" className="m-btn-ghost-landing">
-                See the proof
-              </a>
+          <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-14 px-6 pb-20 pt-6 lg:grid-cols-12 lg:gap-8">
+            <div className="lg:col-span-6">
+              <span className="m-landing-eyebrow">
+                <span className="m-landing-eyebrow-dot" />
+                School ecosystems → fund mandates
+              </span>
+              <h1 className="m-landing-headline">
+                Deal velocity,
+                <br />
+                <em>with receipts.</em>
+              </h1>
+              <p className="m-landing-lead">
+                Match early campus companies to what your firm actually invests
+                in — founders, provenance, dated proof. A mandate-native network
+                of companies and people that compounds. We only claim what we
+                can source.
+              </p>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <a href="/welcome?next=/flow" className="m-btn-invert">
+                  Sign in →
+                </a>
+                <a href="/welcome?next=/flow" className="m-btn-ghost-landing">
+                  Get started
+                </a>
+                <a href="/pilot" className="m-btn-ghost-landing">
+                  See the proof
+                </a>
+              </div>
             </div>
-          </div>
 
-          <div className="m-landing-hero-frame relative z-10 w-full">
-            <WorkspacePreview fullBleed />
+            <div className="lg:col-span-6">
+              <WorkspacePreview />
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="m-landing-section py-16">
+      <section className="m-landing-section py-14">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="m-proof-strip">
+          <div className="m-proof-strip !border-0 !pt-0">
             <div>
               <div className="m-proof-stat">3×</div>
               <div className="m-proof-label">companies screened / week</div>
@@ -119,7 +131,7 @@ export default function LandingPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <a href="/welcome?next=/flow" className="group m-bento">
               <span className="m-bento-icon">Deal Flow</span>
-              <h3 className="m-bento-title">What&apos;s new this week</h3>
+              <h3 className="m-bento-title">What’s new this week</h3>
               <p className="m-bento-desc">
                 Campus companies matched to your mandate — the reason to open
                 Meridian every Monday.
