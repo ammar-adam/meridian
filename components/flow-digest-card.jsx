@@ -58,7 +58,7 @@ export default function FlowDigestCard({
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel className="font-normal">
             <div className="text-sm font-medium text-foreground">{count} to review</div>
-            <div className="text-xs text-muted-foreground">Monday digest for {fundName}</div>
+            <div className="text-xs text-muted-foreground">Digest · {fundName}</div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={copyDigest}>

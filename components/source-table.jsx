@@ -12,6 +12,7 @@ import { copyCompanyForCrm, downloadFlowCsv } from '@/lib/crm-export'
 import { canAutogenBrief, isFlowReady } from '@/lib/flow-quality'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Table,
   TableBody,
@@ -33,21 +34,19 @@ function FitBadge({ score, reasons }) {
     ? reasons.join(' · ')
     : score != null ? `Fit ${score}` : ''
   if (score == null) {
-    return <span className="text-muted-foreground">—</span>
+    return <span className="text-[12px] text-muted-foreground">—</span>
   }
-  const strong = score >= 80
   return (
-    <Badge
-      variant="outline"
+    <span
       title={title}
       className={
-        strong
-          ? 'border-primary/30 bg-primary/5 font-mono tabular-nums text-primary'
-          : 'font-mono tabular-nums text-muted-foreground'
+        score >= 80
+          ? 'font-mono text-[12px] tabular-nums text-foreground'
+          : 'font-mono text-[12px] tabular-nums text-muted-foreground'
       }
     >
       {score}
-    </Badge>
+    </span>
   )
 }
 
@@ -179,21 +178,20 @@ export default function SourceTable({
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {powerBatch && (
-              <TableHead className="w-10">
-                <input
-                  type="checkbox"
-                  checked={selected.size === companies.length}
-                  onChange={toggleAll}
-                  className="rounded border-input"
+              <TableHead className="w-10 px-3">
+                <Checkbox
+                  checked={selected.size === companies.length && companies.length > 0}
+                  onCheckedChange={toggleAll}
+                  aria-label="Select all"
                 />
               </TableHead>
             )}
-            <TableHead className="min-w-[220px]">Company</TableHead>
-            <TableHead className="w-20">Fit</TableHead>
-            <TableHead className="w-28">Stage</TableHead>
-            <TableHead className="w-32">Geo</TableHead>
-            <TableHead className="w-36">Source</TableHead>
-            <TableHead className="w-28 text-right">Actions</TableHead>
+            <TableHead className="h-9 min-w-[220px] px-3 text-[11px]">Company</TableHead>
+            <TableHead className="h-9 w-16 px-3 text-[11px]">Fit</TableHead>
+            <TableHead className="h-9 w-28 px-3 text-[11px]">Stage</TableHead>
+            <TableHead className="h-9 w-32 px-3 text-[11px]">Geo</TableHead>
+            <TableHead className="h-9 w-36 px-3 text-[11px]">Source</TableHead>
+            <TableHead className="h-9 w-28 px-3 text-right text-[11px]">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -203,36 +201,35 @@ export default function SourceTable({
             const domain = (c.domain || c.url || '').replace(/^https?:\/\//, '').split('/')[0]
             const isNew = c?.isNew || c?.flowBadge === 'new'
             return (
-              <TableRow key={`${c.name}-${i}`}>
+              <TableRow key={`${c.name}-${i}`} className="h-11">
                 {powerBatch && (
-                  <TableCell>
-                    <input
-                      type="checkbox"
+                  <TableCell className="px-3 py-2">
+                    <Checkbox
                       checked={selected.has(c.name)}
-                      onChange={() => toggle(c.name)}
-                      className="rounded border-input"
+                      onCheckedChange={() => toggle(c.name)}
+                      aria-label={`Select ${c.name}`}
                     />
                   </TableCell>
                 )}
-                <TableCell>
+                <TableCell className="px-3 py-2">
                   <div className="flex items-baseline gap-2">
                     <button
                       type="button"
                       onClick={() => onGenerateMemo(c)}
                       disabled={!flowReady}
-                      className="text-left text-sm font-medium text-foreground hover:underline disabled:opacity-50"
+                      className="text-left text-[13px] font-medium text-foreground hover:underline disabled:opacity-50"
                       title={briefable ? domain || 'Brief' : flowReady ? 'Add a domain to brief' : 'No domain or founder'}
                     >
                       {c.name}
                     </button>
                     {isNew && (
-                      <Badge variant="outline" className="border-primary/30 px-1.5 py-0 text-[10px] text-primary">
+                      <Badge variant="outline" className="border-primary/25 px-1.5 py-0 text-[10px] text-primary">
                         New
                       </Badge>
                     )}
                   </div>
                   {domain && (
-                    <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">{domain}</div>
+                    <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">{domain}</div>
                   )}
                   {!compact && c.description && (
                     <div className="mt-1 max-w-md text-xs leading-snug text-muted-foreground">
@@ -240,17 +237,17 @@ export default function SourceTable({
                     </div>
                   )}
                   {(c.personName || c.provenance) && (
-                    <div className="mt-1 text-[11px] text-muted-foreground">
+                    <div className="mt-0.5 text-[10px] text-muted-foreground">
                       {[c.personName, c.provenance].filter(Boolean).join(' · ')}
                     </div>
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell className="px-3 py-2">
                   <FitBadge score={c.fitScore} reasons={c.matchReasons} />
                 </TableCell>
-                <TableCell className="text-muted-foreground">{c.stage || '—'}</TableCell>
-                <TableCell className="text-muted-foreground">{c.geography || '—'}</TableCell>
-                <TableCell>
+                <TableCell className="px-3 py-2 text-[12px] text-muted-foreground">{c.stage || '—'}</TableCell>
+                <TableCell className="px-3 py-2 text-[12px] text-muted-foreground">{c.geography || '—'}</TableCell>
+                <TableCell className="px-3 py-2">
                   <SourceTypeBadge
                     source={c.source}
                     unverified={c.unverified}
@@ -263,20 +260,22 @@ export default function SourceTable({
                     </div>
                   )}
                 </TableCell>
-                <TableCell className="text-right">
-                  <div className="inline-flex items-center justify-end gap-1">
+                <TableCell className="px-3 py-2 text-right">
+                  <div className="inline-flex items-center justify-end gap-0.5">
                     <Button
                       size="sm"
+                      variant={briefable ? 'default' : 'outline'}
                       disabled={!flowReady}
                       onClick={() => onGenerateMemo(c)}
+                      className="h-7 px-2.5 text-[11px]"
                       title={briefable ? 'Generate brief' : flowReady ? 'Add domain on Brief page' : 'Needs domain or founder'}
                     >
                       {briefable ? 'Brief' : flowReady ? 'Add domain' : '—'}
                     </Button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="More actions">
-                          <MoreHorizontal className="h-4 w-4" />
+                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="More actions">
+                          <MoreHorizontal className="h-3.5 w-3.5" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">

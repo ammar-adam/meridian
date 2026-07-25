@@ -15,7 +15,7 @@ import {
 } from '@/lib/fund-profile'
 import { findMemoByDomain } from '@/lib/memo-library'
 import { resolveDiscoverCompanyUrl } from '@/lib/discover-url'
-import { canAutogenBrief, isFlowReady } from '@/lib/flow-quality'
+import { canAutogenBrief } from '@/lib/flow-quality'
 import { buildSourceContext } from '@/lib/source-session'
 import {
   upsertWatch,
@@ -30,6 +30,8 @@ import { FLOW_SOURCE_FILTERS, filterBySourceType } from '@/lib/source-type'
 import { computeFlowFeedStats } from '@/lib/flow-feed-stats'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 function FlowContent() {
   const router = useRouter()
@@ -41,7 +43,7 @@ function FlowContent() {
   const [error, setError] = useState('')
   const [watching, setWatching] = useState(false)
   const [sourceFilter, setSourceFilter] = useState('all')
-  const [briefableOnly, setBriefableOnly] = useState(false)
+  const [viewFilter, setViewFilter] = useState('all') // all | new | briefable
 
   const loadContext = useCallback(() => {
     const profile = getFundProfile()
@@ -101,8 +103,6 @@ function FlowContent() {
     let debounceTimer = null
     const onCtx = () => {
       loadContext()
-      // Debounce: firm/vehicle switches + seed events can fire in a burst;
-      // one Flow fetch is enough and protects the rate-limit budget.
       if (debounceTimer) clearTimeout(debounceTimer)
       debounceTimer = setTimeout(() => loadFlow(), 180)
     }
@@ -135,7 +135,6 @@ function FlowContent() {
     })
     setWatch(w)
     setWatching(true)
-    // Baseline: everything currently in the feed is "seen" so future cohort adds show as New.
     if (companies?.length) markSeen(profile.id, companies)
     setCompanies(sortFlowCompanies(annotateFlowCompanies(companies || [], { fundId: profile.id })))
     setTimeout(() => setWatching(false), 2000)
@@ -190,15 +189,15 @@ function FlowContent() {
 
   const summary = useMemo(() => flowSummary(companies || []), [companies])
   const feedStats = useMemo(() => computeFlowFeedStats(companies || []), [companies])
-  const newRows = useMemo(() => (companies || []).filter(c => c.isNew), [companies])
-  const filteredRows = useMemo(
+  const filteredBySource = useMemo(
     () => filterBySourceType(companies || [], sourceFilter),
     [companies, sourceFilter],
   )
-  const feedRows = useMemo(
-    () => (briefableOnly ? filteredRows.filter(canAutogenBrief) : filteredRows),
-    [filteredRows, briefableOnly],
-  )
+  const feedRows = useMemo(() => {
+    if (viewFilter === 'new') return filteredBySource.filter(c => c.isNew)
+    if (viewFilter === 'briefable') return filteredBySource.filter(canAutogenBrief)
+    return filteredBySource
+  }, [filteredBySource, viewFilter])
   const briefReadyCount = useMemo(
     () => (companies || []).filter(canAutogenBrief).length,
     [companies],
@@ -207,11 +206,11 @@ function FlowContent() {
 
   if (!hasFundProfile()) {
     return (
-      <WorkspaceShell title="Deal Flow" subtitle="Continuous community sourcing">
-        <WorkspacePage width="narrow">
+      <WorkspaceShell title="Deal Flow" subtitle="Mandate watch">
+        <WorkspacePage width="full">
           <EmptyState
             title="Choose a fund to start deal flow"
-            description="Meridian watches your mandate against Velocity, DMZ, CDL and other community sources — and surfaces net-new companies between visits. That’s what funds pay for."
+            description="Meridian watches your mandate against Velocity, DMZ, CDL and other community sources — and surfaces net-new companies between visits."
             primaryHref="/fund"
             primaryLabel="Choose fund"
             secondaryHref="/fund/setup"
@@ -224,7 +223,7 @@ function FlowContent() {
 
   const subtitleBits = [
     fund?.fundName,
-    summary.total ? `${summary.total} companies` : null,
+    summary.total ? `${summary.total}` : null,
     summary.newCount ? `${summary.newCount} new` : null,
   ].filter(Boolean)
 
@@ -233,7 +232,7 @@ function FlowContent() {
       title="Deal Flow"
       subtitle={subtitleBits.join(' · ')}
       actions={(
-        <div className="flex flex-wrap items-center gap-2">
+        <>
           {!watch ? (
             <Button size="sm" onClick={handleWatch}>
               {watching ? 'Watching…' : 'Watch mandate'}
@@ -248,7 +247,7 @@ function FlowContent() {
               Mark seen
             </Button>
           )}
-          {feedRows.length > 0 && (
+          {(companies?.length > 0) && (
             <FlowDigestCard
               fundName={fund?.fundName || 'Fund'}
               thesis={thesisText}
@@ -257,75 +256,70 @@ function FlowContent() {
               compact
             />
           )}
-        </div>
+        </>
       )}
     >
-      <WorkspacePage width="wide" className="!max-w-none">
+      <WorkspacePage width="full">
         {flowMeta?.coverageBanner && (
-          <div className="mb-4 rounded-md border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-            <p className="font-medium">{flowMeta.coverageBanner.title}</p>
-            <p className="mt-1 opacity-90">{flowMeta.coverageBanner.detail}</p>
-          </div>
+          <Alert variant="destructive" className="mb-4">
+            <AlertTitle>{flowMeta.coverageBanner.title}</AlertTitle>
+            <AlertDescription>{flowMeta.coverageBanner.detail}</AlertDescription>
+          </Alert>
         )}
 
         {companies?.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <Tabs value={sourceFilter} onValueChange={setSourceFilter}>
-              <TabsList>
-                {FLOW_SOURCE_FILTERS.map(f => (
-                  <TabsTrigger key={f.id} value={f.id}>
-                    {f.label}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Tabs value={viewFilter} onValueChange={setViewFilter}>
+                <TabsList className="h-8">
+                  <TabsTrigger value="all" className="h-7 px-2.5 text-[12px]">
+                    All
                   </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-            <Button
-              type="button"
-              size="sm"
-              variant={briefableOnly ? 'secondary' : 'ghost'}
-              onClick={() => setBriefableOnly(v => !v)}
-              title="Hide founder-only rows that need a domain before Brief"
-            >
-              Brief-ready ({briefReadyCount})
-            </Button>
+                  <TabsTrigger value="new" className="h-7 px-2.5 text-[12px]">
+                    New{summary.newCount ? ` (${summary.newCount})` : ''}
+                  </TabsTrigger>
+                  <TabsTrigger value="briefable" className="h-7 px-2.5 text-[12px]">
+                    Brief-ready ({briefReadyCount})
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Tabs value={sourceFilter} onValueChange={setSourceFilter}>
+                <TabsList className="h-8">
+                  {FLOW_SOURCE_FILTERS.map(f => (
+                    <TabsTrigger key={f.id} value={f.id} className="h-7 px-2.5 text-[12px]">
+                      {f.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+            </div>
           </div>
         )}
 
         {error && (
-          <div className="mb-4 rounded-md border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-            {error}
-          </div>
+          <Alert variant="destructive" className="mb-4">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         {loading && !companies && (
-          <div className="flex flex-col items-center justify-center py-24 text-sm text-muted-foreground">
-            <div className="m-loader-bar mb-4"><div /></div>
-            Loading deal flow
-          </div>
-        )}
-
-        {summary.newCount > 0 && (
-          <div className="mb-6">
-            <div className="mb-2 text-sm font-medium text-muted-foreground">
-              {summary.newCount} new since last visit
-            </div>
-            <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-              <SourceTable
-                companies={newRows}
-                onGenerateMemo={briefCompany}
-                onCompanyUpdate={handleCompanyUpdate}
-                batchRunning={false}
-                emptyReason="No new companies"
-                fundName={fund?.fundName}
-                thesis={thesisText}
-                compact
-              />
+          <div className="overflow-hidden rounded-lg border bg-card">
+            <div className="space-y-0 divide-y">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-4 px-4 py-3">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-5 w-8" />
+                  <Skeleton className="h-4 w-16" />
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="ml-auto h-7 w-14" />
+                </div>
+              ))}
             </div>
           </div>
         )}
 
         {feedRows.length > 0 && (
-          <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
+          <div className="overflow-hidden rounded-lg border bg-card">
             <SourceTable
               companies={feedRows}
               onGenerateMemo={briefCompany}
@@ -351,16 +345,18 @@ function FlowContent() {
 
         {!loading && companies?.length > 0 && feedRows.length === 0 && (
           <EmptyState
-            title="All rows are filtered out"
+            title="No rows match this filter"
             description={
-              briefableOnly
-                ? 'Brief-ready is on — showing only companies with a domain. Turn it off to see founder-only rows, or clear the source filter.'
-                : 'No companies match this source filter. Switch back to All sources.'
+              viewFilter === 'briefable'
+                ? 'Brief-ready shows only companies with a domain. Switch to All to see founder-only rows.'
+                : viewFilter === 'new'
+                  ? 'Nothing new since your last visit. Switch to All or refresh the watch.'
+                  : 'No companies match this source filter.'
             }
-            primaryLabel={briefableOnly ? 'Show all rows' : 'Clear source filter'}
+            primaryLabel="Clear filters"
             onPrimary={() => {
-              if (briefableOnly) setBriefableOnly(false)
-              else setSourceFilter('all')
+              setViewFilter('all')
+              setSourceFilter('all')
             }}
             secondaryHref="/discover"
             secondaryLabel="Open Discover"

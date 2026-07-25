@@ -62,19 +62,21 @@ export default function WorkspaceShell({ children, title, subtitle, actions, hid
       <DemoEnvBanner />
       <ClerkLiveBanner />
       <div className="flex h-screen overflow-hidden bg-background">
-        <aside className="flex w-[232px] shrink-0 flex-col border-r border-white/10 bg-[color:var(--m-sidebar)] text-[color:var(--m-sidebar-text)]">
-          <div className="border-b border-white/10 px-4 py-4">
-            <Link href="/" className="mb-3 flex items-center gap-2.5">
-              <div className="m-logo text-[12px]">M</div>
-              <span className="m-serif text-[16px] text-white">Meridian</span>
+        <aside className="flex w-[220px] shrink-0 flex-col border-r border-white/10 bg-[color:var(--m-sidebar)] text-[color:var(--m-sidebar-text)]">
+          <div className="border-b border-white/10 px-3 py-3.5">
+            <Link href="/" className="mb-3 flex items-center gap-2 px-1">
+              <span className="flex h-6 w-6 items-center justify-center rounded bg-primary text-[11px] font-semibold text-primary-foreground">
+                M
+              </span>
+              <span className="text-[14px] font-semibold tracking-tight text-white">Meridian</span>
             </Link>
             <FundSwitcher variant="sidebar" onChange={refreshSnap} />
           </div>
 
-          <ScrollArea className="flex-1 px-2.5 py-3">
+          <ScrollArea className="flex-1 px-2 py-3">
             {NAV_GROUPS.map((group, gi) => (
               <div key={group.label} className={cn(gi > 0 && 'mt-5')}>
-                <div className="mb-1.5 px-2.5 text-[11px] font-medium text-white/35">
+                <div className="mb-1 px-2.5 text-[10px] font-medium uppercase tracking-wider text-white/30">
                   {group.label}
                 </div>
                 <nav className="flex flex-col gap-0.5">
@@ -86,17 +88,17 @@ export default function WorkspaceShell({ children, title, subtitle, actions, hid
                         key={item.href}
                         href={item.href}
                         className={cn(
-                          'flex h-9 items-center gap-2 rounded-md px-2.5 text-[13px] font-medium transition-colors',
+                          'flex h-8 items-center gap-2 rounded-md px-2.5 text-[13px] font-medium transition-colors',
                           active
                             ? 'bg-white/10 text-white'
-                            : 'text-white/60 hover:bg-white/[0.06] hover:text-white',
+                            : 'text-white/55 hover:bg-white/[0.05] hover:text-white',
                         )}
                       >
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         {badge != null && (
                           <Badge
                             variant="secondary"
-                            className="h-5 min-w-5 justify-center border-0 bg-white/15 px-1.5 text-[10px] text-white"
+                            className="h-4.5 min-w-4 justify-center border-0 bg-white/12 px-1.5 text-[10px] font-medium text-white"
                           >
                             {badge}
                           </Badge>
@@ -111,20 +113,25 @@ export default function WorkspaceShell({ children, title, subtitle, actions, hid
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-card px-5 sm:px-6">
+          <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b bg-card px-4 sm:px-5">
             <div className="min-w-0 flex-1">
               {title && (
-                <h1 className="truncate text-[15px] font-semibold tracking-tight text-foreground">
+                <h1 className="truncate text-[14px] font-semibold tracking-tight text-foreground">
                   {title}
+                  {subtitle && (
+                    <span className="ml-2 font-normal text-muted-foreground">
+                      <span className="text-border">·</span>
+                      <span className="ml-2 text-[12px]">{subtitle}</span>
+                    </span>
+                  )}
                 </h1>
               )}
-              {subtitle && (
-                <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{subtitle}</p>
-              )}
             </div>
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
               {actions}
-              <Separator orientation="vertical" className="mx-1 hidden h-5 sm:block" />
+              {(actions || !hideNewBrief) && (
+                <Separator orientation="vertical" className="mx-1 hidden h-4 sm:block" />
+              )}
               <AuthBar />
               {!hideNewBrief && pathname !== '/brief' && (
                 <Button asChild size="sm">

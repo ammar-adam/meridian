@@ -1,7 +1,9 @@
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 
 /**
- * Consistent empty states with connected next-step actions across workspace pages.
+ * Inline empty state — Affinity-style, left-aligned in the content region.
+ * No centered brochure card or numbered step lists.
  */
 export default function EmptyState({
   title,
@@ -11,45 +13,36 @@ export default function EmptyState({
   onPrimary,
   secondaryHref,
   secondaryLabel,
-  steps,
 }) {
   return (
-    <div className="m-empty-state">
-      {title && <h2 className="m-empty-state-title">{title}</h2>}
-      {description && <p className="m-empty-state-desc">{description}</p>}
-
-      {(primaryHref || onPrimary || secondaryHref) && (
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          {onPrimary && primaryLabel && (
-            <button type="button" onClick={onPrimary} className="m-btn-primary">
-              {primaryLabel}
-            </button>
-          )}
-          {!onPrimary && primaryHref && (
-            <Link href={primaryHref} className="m-btn-primary">
-              {primaryLabel}
-            </Link>
-          )}
-          {secondaryHref && (
-            <Link href={secondaryHref} className="m-btn-secondary">
-              {secondaryLabel}
-            </Link>
-          )}
-        </div>
+    <div className="flex flex-col items-start py-16">
+      {title && (
+        <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>
+      )}
+      {description && (
+        <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-muted-foreground">
+          {description}
+        </p>
       )}
 
-      {steps?.length > 0 && (
-        <ol className="m-empty-state-steps">
-          {steps.map((step, i) => (
-            <li key={step.label}>
-              <span className="m-empty-state-step-num">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <div className="font-medium">{step.label}</div>
-                {step.desc && <div className="mt-0.5 text-[13px]" style={{ color: 'var(--m-muted)' }}>{step.desc}</div>}
-              </div>
-            </li>
-          ))}
-        </ol>
+      {(primaryHref || onPrimary || secondaryHref) && (
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {onPrimary && primaryLabel && (
+            <Button type="button" size="sm" onClick={onPrimary}>
+              {primaryLabel}
+            </Button>
+          )}
+          {!onPrimary && primaryHref && (
+            <Button asChild size="sm">
+              <Link href={primaryHref}>{primaryLabel}</Link>
+            </Button>
+          )}
+          {secondaryHref && (
+            <Button asChild size="sm" variant="outline">
+              <Link href={secondaryHref}>{secondaryLabel}</Link>
+            </Button>
+          )}
+        </div>
       )}
     </div>
   )

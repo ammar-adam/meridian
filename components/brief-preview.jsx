@@ -1,10 +1,13 @@
 'use client'
 
-/* External company favicons/OG images — dynamic URLs, not optimizable via next/image */
+/* External company favicons — dynamic URLs, not optimizable via next/image */
 /* eslint-disable @next/next/no-img-element */
 
 import { coverageLabel, coverageModeHint, scoreScrapeCoverage } from '@/lib/scrape-coverage'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 
+/** Compact company identity row — no OG hero card. */
 export default function BriefPreview({ scraped, loading, className = '', researchMode = 'auto' }) {
   if (!scraped) return null
 
@@ -15,66 +18,45 @@ export default function BriefPreview({ scraped, loading, className = '', researc
   const initial = (title[0] || '?').toUpperCase()
 
   return (
-    <div className={`overflow-hidden rounded-xl border ${className}`} style={{ borderColor: 'var(--m-border)', background: 'var(--m-surface)' }}>
-      {scraped.ogImage ? (
-        <div className="relative h-28 w-full bg-[color:var(--m-surface-2)]">
-          <img src={scraped.ogImage} alt="" className="h-full w-full object-cover" />
-          {loading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-              <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium text-[color:var(--m-text)] backdrop-blur">Researching…</span>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="flex h-20 items-center justify-center bg-[color:var(--m-surface-2)]">
-          {scraped.favicon ? (
-            <img src={scraped.favicon} alt="" className="h-10 w-10 rounded-lg" />
-          ) : (
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[color:var(--m-accent)] text-lg font-semibold text-white">{initial}</span>
-          )}
-        </div>
-      )}
-
-      <div className="p-4">
-        <div className="flex items-start gap-3">
-          {scraped.ogImage && scraped.favicon && (
-            <img src={scraped.favicon} alt="" className="mt-0.5 h-8 w-8 shrink-0 rounded-md" />
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold">{title}</p>
-            {scraped.domain && (
-              <a
-                href={`https://${scraped.domain}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[12px] hover:underline"
-                style={{ color: 'var(--m-accent)' }}
-                onClick={e => e.stopPropagation()}
-              >
-                {scraped.domain}
-              </a>
-            )}
-            {scraped.ogDescription && (
-              <p className="mt-2 line-clamp-3 text-[13px]" style={{ color: 'var(--m-muted)' }}>
-                {scraped.ogDescription}
-              </p>
+    <div className={cn('rounded-lg border bg-card px-3 py-3', className)}>
+      <div className="flex items-center gap-3">
+        {scraped.favicon ? (
+          <img src={scraped.favicon} alt="" className="h-8 w-8 shrink-0 rounded-md border bg-muted" />
+        ) : (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-[12px] font-semibold text-primary-foreground">
+            {initial}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="truncate text-[13px] font-medium text-foreground">{title}</p>
+            {loading && (
+              <span className="shrink-0 text-[11px] text-muted-foreground">Researching…</span>
             )}
           </div>
+          {scraped.domain && (
+            <a
+              href={`https://${scraped.domain}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="truncate font-mono text-[11px] text-muted-foreground hover:text-foreground hover:underline"
+              onClick={e => e.stopPropagation()}
+            >
+              {scraped.domain}
+            </a>
+          )}
         </div>
-
-        {autoHint && (
-          <p className="m-alert-info mt-3 !px-3 !py-2 text-[11px]">
-            {autoHint}
-          </p>
-        )}
-
         {badge && (
-          <p className="m-alert-warn mt-3 !px-3 !py-2 text-[11px]">
-            <span className="font-medium">{badge}</span>
-            {coverage.level === 'low' && ' — try Deep research or a better-documented company.'}
-          </p>
+          <Badge variant="outline" className="shrink-0 text-[10px] text-muted-foreground">
+            {badge}
+          </Badge>
         )}
       </div>
+      {(autoHint || (badge && coverage.level === 'low')) && (
+        <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+          {autoHint || 'Try Deep research or a better-documented company.'}
+        </p>
+      )}
     </div>
   )
 }
