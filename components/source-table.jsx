@@ -1,100 +1,53 @@
 'use client'
 
 import { useState } from 'react'
+import { MoreHorizontal } from 'lucide-react'
 import { getFundProfile } from '@/lib/fund-profile'
 import { filterCompaniesNeedingBrief } from '@/lib/memo-library'
 import { estimateBatchCost } from '@/lib/cost-estimate'
 import { isPowerBatchEnabled, setPowerBatchEnabled } from '@/lib/discover-state'
 import CoverageProof from '@/components/coverage-proof'
-import ReachabilityActions from '@/components/reachability-actions'
-import DeepDiveLinks from '@/components/deep-dive-links'
 import SourceTypeBadge from '@/components/source-type-badge'
-import ProofPacketActions from '@/components/proof-packet-actions'
 import { copyCompanyForCrm, downloadFlowCsv } from '@/lib/crm-export'
 import { canAutogenBrief, isFlowReady } from '@/lib/flow-quality'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 function FitBadge({ score, reasons }) {
-  const cls = score >= 80 ? 'm-badge-high' : score >= 60 ? 'm-badge-mid' : 'm-badge-low'
   const title = Array.isArray(reasons) && reasons.length
     ? reasons.join(' · ')
     : score != null ? `Fit ${score}` : ''
-  return <span className={cls} title={title}>{score ?? '—'}</span>
-}
-
-function LearnedBadge({ behavioral }) {
-  if (!behavioral?.label) return null
-  const cls = behavioral.label === 'Lean in'
-    ? 'm-badge-high'
-    : behavioral.label === 'Downranked' || behavioral.label === 'Demoted'
-      ? 'm-badge-low'
-      : 'm-badge-mid'
-  return (
-    <span className={`${cls} ml-1`} title={behavioral.reason || ''}>
-      {behavioral.label}
-    </span>
-  )
-}
-
-function SourceBadge({ source, unverified, sourceConfidence }) {
-  return (
-    <SourceTypeBadge
-      source={source}
-      unverified={unverified}
-      sourceConfidence={sourceConfidence}
-    />
-  )
-}
-
-function ProvenanceLine({ provenance, sourceConfidence, source, personName }) {
-  if (!provenance && !personName) return null
-  const tone = sourceConfidence === 'high'
-    ? 'text-[color:var(--m-accent)]'
-    : sourceConfidence === 'low' || source === 'domain_registry'
-      ? 'text-amber-300'
-      : 'text-[color:var(--m-muted)]'
-  return (
-    <div className={`mt-1 text-[11px] font-medium leading-snug ${tone}`} title="Source provenance">
-      {personName ? (
-        <div className="text-[color:var(--m-muted)]">
-          Founders: {personName}
-        </div>
-      ) : null}
-      {provenance || null}
-    </div>
-  )
-}
-
-function SerialFounderBadge({ company }) {
-  if (!company?.serialFounder) return null
-  const prior = company.priorCompanies?.length
-    ? ` — also at ${company.priorCompanies.slice(0, 2).join(', ')}`
-    : ''
+  if (score == null) {
+    return <span className="text-[12px] text-muted-foreground">—</span>
+  }
   return (
     <span
-      className="ml-1.5 inline-flex rounded border border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-[color:var(--m-accent)]"
-      title={`Serial founder${prior}`}
+      title={title}
+      className={
+        score >= 80
+          ? 'font-mono text-[12px] tabular-nums text-foreground'
+          : 'font-mono text-[12px] tabular-nums text-muted-foreground'
+      }
     >
-      Serial
+      {score}
     </span>
   )
-}
-
-function FlowBadge({ company }) {
-  if (company?.isNew || company?.flowBadge === 'new') {
-    return (
-      <span className="ml-1.5 inline-flex rounded border border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-[color:var(--m-accent)]">
-        New
-      </span>
-    )
-  }
-  if (company?.isFresh || company?.flowBadge === 'fresh') {
-    return (
-      <span className="ml-1.5 inline-flex rounded border border-sky-400/40 bg-sky-400/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-sky-300">
-        Fresh
-      </span>
-    )
-  }
-  return null
 }
 
 function confirmBatchBrief(companies) {
@@ -126,11 +79,11 @@ export default function SourceTable({
   fundName = '',
   thesis = '',
   showExport = true,
+  compact = false,
 }) {
   const [selected, setSelected] = useState(new Set())
   const [powerBatch, setPowerBatch] = useState(isPowerBatchEnabled())
   const [copiedCrm, setCopiedCrm] = useState(null)
-  const [enriching, setEnriching] = useState(null)
 
   function toggle(name) {
     setSelected(prev => {
@@ -153,37 +106,6 @@ export default function SourceTable({
 
   const selectedCompanies = companies.filter(c => selected.has(c.name))
 
-  async function handleEnrichEmail(company) {
-    const domain = (company.domain || company.url || '').replace(/^https?:\/\//, '').split('/')[0]
-    if (!domain || !domain.includes('.')) {
-      window.alert('Add a domain before verified email lookup.')
-      return
-    }
-    setEnriching(company.name)
-    try {
-      const res = await fetch('/api/enrich', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ domain, company }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Enrichment failed')
-      if (!data.enrichment?.enabled) {
-        window.alert('Hunter.io not configured — set HUNTER_API_KEY on Vercel.')
-        return
-      }
-      if (!data.enrichment?.emails?.length) {
-        window.alert(data.enrichment.error || 'No verified emails found for this domain.')
-        return
-      }
-      if (data.company) onCompanyUpdate?.(company.name, data.company)
-    } catch (err) {
-      window.alert(err.message || 'Enrichment failed')
-    } finally {
-      setEnriching(null)
-    }
-  }
-
   function handleBatch(companiesToBrief) {
     const briefable = companiesToBrief.filter(canAutogenBrief)
     if (!briefable.length) {
@@ -201,7 +123,7 @@ export default function SourceTable({
         ? 'Search returned no companies — try a broader thesis.'
         : 'No companies match filters.'
     return (
-      <div className="flex h-40 items-center justify-center px-6 text-center text-[13px]" style={{ color: 'var(--m-muted)' }}>
+      <div className="flex h-40 items-center justify-center px-6 text-center text-sm text-muted-foreground">
         {message}
         {demotedCount > 0 && emptyReason !== 'all_demoted' && ` · ${demotedCount} hidden`}
       </div>
@@ -210,181 +132,194 @@ export default function SourceTable({
 
   return (
     <div>
-      <div className="m-card-header !rounded-none !border-x-0 !border-t-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[12px]" style={{ color: 'var(--m-muted)' }}>
-            Brief one company at a time — batch is for power users only.
-          </p>
-          <button type="button" onClick={togglePowerBatch} className="m-btn-ghost m-btn-sm">
-            {powerBatch ? 'Hide batch tools' : 'Show batch tools'}
-          </button>
-        </div>
-
-        {powerBatch && (
-          <div className="mt-3 flex gap-2">
-            <button
+      {(showExport || onBatchBrief) && (
+        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[#e2e5ea] bg-[#f7f8fa] px-5 py-2">
+          {onBatchBrief && (
+            <Button type="button" variant="ghost" size="sm" onClick={togglePowerBatch}>
+              {powerBatch ? 'Hide batch' : 'Batch'}
+            </Button>
+          )}
+          {powerBatch && onBatchBrief && (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleBatch(selectedCompanies)}
+                disabled={batchRunning || selectedCompanies.length === 0}
+              >
+                Brief selected ({selectedCompanies.length})
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => handleBatch(companies.slice(0, 3))}
+                disabled={batchRunning}
+              >
+                Top 3
+              </Button>
+            </>
+          )}
+          {showExport && (
+            <Button
               type="button"
-              onClick={() => handleBatch(selectedCompanies)}
-              disabled={batchRunning || selectedCompanies.length === 0}
-              className="m-btn-secondary m-btn-sm"
-            >
-              Brief selected ({selectedCompanies.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => handleBatch(companies.slice(0, 3))}
-              disabled={batchRunning}
-              className="m-btn-ghost m-btn-sm"
-            >
-              Brief top 3
-            </button>
-          </div>
-        )}
-        {showExport && companies.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => downloadFlowCsv(companies)}
-              className="m-btn-secondary m-btn-sm"
-              title="Export Affinity-ready CSV with proof columns"
             >
               Export CSV
-            </button>
-          </div>
-        )}
-      </div>
+            </Button>
+          )}
+        </div>
+      )}
 
-      <div className="m-table-wrap !rounded-none !border-x-0 !border-b-0">
-        <table className="m-table">
-          <thead>
-            <tr>
-              {powerBatch && (
-                <th className="w-10">
-                  <input type="checkbox" checked={selected.size === companies.length} onChange={toggleAll} className="rounded" />
-                </th>
-              )}
-              <th className="w-10">#</th>
-              <th>Company</th>
-              <th className="w-28">Fit</th>
-              <th>Stage</th>
-              <th>Geography</th>
-              <th>Sector</th>
-              <th>Source</th>
-              <th className="w-24">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {companies.map((c, i) => {
-              const briefable = canAutogenBrief(c)
-              const flowReady = isFlowReady(c)
-              return (
-              <tr key={`${c.name}-${i}`} className="group">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            {powerBatch && (
+              <TableHead className="w-10 px-3">
+                <Checkbox
+                  checked={selected.size === companies.length && companies.length > 0}
+                  onCheckedChange={toggleAll}
+                  aria-label="Select all"
+                />
+              </TableHead>
+            )}
+            <TableHead className="h-9 min-w-[220px] px-5 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Company</TableHead>
+            <TableHead className="h-9 w-16 px-3 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Fit</TableHead>
+            <TableHead className="h-9 w-28 px-3 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Stage</TableHead>
+            <TableHead className="h-9 w-32 px-3 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Geo</TableHead>
+            <TableHead className="h-9 w-36 px-3 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Source</TableHead>
+            <TableHead className="h-9 w-28 px-5 text-right text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {companies.map((c, i) => {
+            const briefable = canAutogenBrief(c)
+            const flowReady = isFlowReady(c)
+            const domain = (c.domain || c.url || '').replace(/^https?:\/\//, '').split('/')[0]
+            const isNew = c?.isNew || c?.flowBadge === 'new'
+            return (
+              <TableRow key={`${c.name}-${i}`} className="h-12 border-[#f3f4f6] hover:bg-[#f8faf9]">
                 {powerBatch && (
-                  <td>
-                    <input type="checkbox" checked={selected.has(c.name)} onChange={() => toggle(c.name)} className="rounded" />
-                  </td>
+                  <TableCell className="px-5 py-2">
+                    <Checkbox
+                      checked={selected.has(c.name)}
+                      onCheckedChange={() => toggle(c.name)}
+                      aria-label={`Select ${c.name}`}
+                    />
+                  </TableCell>
                 )}
-                <td className="font-mono text-[11px]" style={{ color: 'var(--m-muted)' }}>{i + 1}</td>
-                <td>
-                  <div className="flex flex-wrap items-center gap-0.5">
-                    <button
-                      type="button"
-                      onClick={() => onGenerateMemo(c)}
-                      disabled={!flowReady}
-                      className="text-left font-medium hover:underline disabled:opacity-50"
-                      title={briefable ? (c.domain || c.url || 'Brief') : flowReady ? 'Add a domain to brief this company' : 'No domain or founder'}
+                <TableCell className="px-5 py-2">
+                  <div className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden
+                      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#eef2f0] text-[11px] font-semibold text-[#1a4537]"
                     >
-                      {c.name}
-                    </button>
-                    <FlowBadge company={c} />
-                    <SerialFounderBadge company={c} />
-                  </div>
-                  {(c.domain || c.url) && (
-                    <div className="mt-0.5 font-mono text-[11px]" style={{ color: 'var(--m-muted-2)' }}>
-                      {(c.domain || c.url).replace(/^https?:\/\//, '').split('/')[0]}
+                      {(c.name?.[0] || '?').toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onGenerateMemo(c)}
+                          disabled={!flowReady}
+                          className="text-left text-[13px] font-medium text-[#111827] hover:underline disabled:opacity-50"
+                          title={briefable ? domain || 'Brief' : flowReady ? 'Add a domain to brief' : 'No domain or founder'}
+                        >
+                          {c.name}
+                        </button>
+                        {isNew && (
+                          <Badge variant="outline" className="border-[#1a4537]/25 px-1.5 py-0 text-[10px] text-[#1a4537]">
+                            New
+                          </Badge>
+                        )}
+                      </div>
+                      {domain && (
+                        <div className="mt-0.5 font-mono text-[10px] text-[#6b7280]">{domain}</div>
+                      )}
+                      {!compact && c.description && (
+                        <div className="mt-1 max-w-md text-xs leading-snug text-[#6b7280]">
+                          {c.description}
+                        </div>
+                      )}
+                      {(c.personName || c.provenance) && (
+                        <div className="mt-0.5 text-[10px] text-[#9ca3af]">
+                          {[c.personName, c.provenance].filter(Boolean).join(' · ')}
+                        </div>
+                      )}
                     </div>
-                  )}
-                  <div className="mt-0.5 max-w-md text-[12px] leading-snug" style={{ color: 'var(--m-muted)' }}>{c.description}</div>
-                  <ProvenanceLine
-                    provenance={c.provenance}
-                    sourceConfidence={c.sourceConfidence}
-                    source={c.source}
-                    personName={c.personName}
-                  />
-                  <CoverageProof coverage={c.coverage} ledger={c.ledger} stage={c.stage} />
-                  <ReachabilityActions reach={c.reach} company={c} compact />
-                  <DeepDiveLinks company={c} compact />
-                  <ProofPacketActions company={c} fundName={fundName} thesis={thesis} compact />
-                  <div className="mt-1 text-[11px] italic" style={{ color: 'var(--m-muted-2)' }}>{c.rationale}</div>
-                </td>
-                <td>
+                  </div>
+                </TableCell>
+                <TableCell className="px-3 py-2">
                   <FitBadge score={c.fitScore} reasons={c.matchReasons} />
-                  <LearnedBadge behavioral={c.behavioral} />
-                  {Array.isArray(c.matchReasons) && c.matchReasons.length > 0 && (
-                    <div className="mt-1 max-w-[10rem] text-[10px] leading-snug" style={{ color: 'var(--m-muted-2)' }}>
-                      {c.matchReasons.slice(0, 2).join(' · ')}
+                </TableCell>
+                <TableCell className="px-3 py-2 text-[12px] text-muted-foreground">{c.stage || '—'}</TableCell>
+                <TableCell className="px-3 py-2 text-[12px] text-muted-foreground">{c.geography || '—'}</TableCell>
+                <TableCell className="px-3 py-2">
+                  <SourceTypeBadge
+                    source={c.source}
+                    unverified={c.unverified}
+                    sourceConfidence={c.sourceConfidence}
+                    compact
+                  />
+                  {(c.coverage?.status === 'community_first' || c.ledger?.verification?.status === 'verified_miss') && (
+                    <div className="mt-1">
+                      <CoverageProof coverage={c.coverage} ledger={c.ledger} compact />
                     </div>
                   )}
-                </td>
-                <td className="text-[12px]" style={{ color: 'var(--m-muted)' }}>{c.stage || '—'}</td>
-                <td className="text-[12px]" style={{ color: 'var(--m-muted)' }}>{c.geography || '—'}</td>
-                <td className="text-[12px]" style={{ color: 'var(--m-muted)' }}>{c.sector || '—'}</td>
-                <td>
-                  <div className="flex flex-col gap-1">
-                    <SourceBadge source={c.source} unverified={c.unverified} sourceConfidence={c.sourceConfidence} />
-                    <CoverageProof coverage={c.coverage} ledger={c.ledger} compact />
-                  </div>
-                </td>
-                <td>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => onGenerateMemo(c)}
+                </TableCell>
+                <TableCell className="px-5 py-2 text-right">
+                  <div className="inline-flex items-center justify-end gap-0.5">
+                    <Button
+                      size="sm"
+                      variant={briefable ? 'default' : 'outline'}
                       disabled={!flowReady}
-                      className="m-btn-primary m-btn-sm"
+                      onClick={() => onGenerateMemo(c)}
+                      className={briefable ? 'h-7 bg-[#1a4537] px-2.5 text-[11px] hover:bg-[#123328]' : 'h-7 px-2.5 text-[11px]'}
                       title={briefable ? 'Generate brief' : flowReady ? 'Add domain on Brief page' : 'Needs domain or founder'}
                     >
                       {briefable ? 'Brief' : flowReady ? 'Add domain' : '—'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await copyCompanyForCrm(c)
-                          setCopiedCrm(c.name)
-                          setTimeout(() => setCopiedCrm(null), 1500)
-                        } catch { /* clipboard blocked */ }
-                      }}
-                      className="m-btn-ghost m-btn-sm opacity-70 hover:opacity-100"
-                      title="Copy company for CRM / Affinity"
-                    >
-                      {copiedCrm === c.name ? 'Copied' : 'CRM'}
-                    </button>
-                    {c.domain && !c.reach?.primaryEmail && (
-                      <button
-                        type="button"
-                        onClick={() => handleEnrichEmail(c)}
-                        disabled={enriching === c.name}
-                        className="m-btn-ghost m-btn-sm opacity-70 hover:opacity-100"
-                        title="Look up verified emails via Hunter.io"
-                      >
-                        {enriching === c.name ? '…' : 'Email'}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onDemote?.(c)}
-                      className="m-btn-ghost m-btn-sm opacity-60 hover:opacity-100"
-                      title="Hide from this search"
-                    >
-                      Hide
-                    </button>
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="More actions">
+                          <MoreHorizontal className="h-3.5 w-3.5" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={async () => {
+                            try {
+                              await copyCompanyForCrm(c)
+                              setCopiedCrm(c.name)
+                              setTimeout(() => setCopiedCrm(null), 1500)
+                            } catch { /* clipboard blocked */ }
+                          }}
+                        >
+                          {copiedCrm === c.name ? 'Copied' : 'Copy for CRM'}
+                        </DropdownMenuItem>
+                        {onDemote && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => onDemote(c)}>
+                              Hide from feed
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {onCompanyUpdate && (
+                          <span className="sr-only">{fundName} {thesis}</span>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
-                </td>
-              </tr>
-            )})}
-          </tbody>
-        </table>
-      </div>
+                </TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
     </div>
   )
 }

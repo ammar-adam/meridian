@@ -9,6 +9,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 :root {
+  /* ── Meridian tokens ── */
   --m-bg: #f4f5f7;
   --m-bg-subtle: #e8eaee;
   --m-surface: #ffffff;
@@ -35,13 +36,19 @@
   --m-sidebar-text: #c5ccd8;
   --m-sidebar-muted: #9aa6b8;
   --m-sidebar-muted-2: #7b8799;
-  --m-sidebar-active-bg: rgba(159, 227, 192, 0.12);
+  --m-sidebar-active-bg: rgba(255, 255, 255, 0.08);
   --m-sidebar-active-text: #f8fafc;
   --m-sidebar-panel: rgba(255, 255, 255, 0.04);
 
   --m-ok: #1f4d3d;
-  --m-warn: #9a6700;
+  --m-warn: #8b3a2a;
+  --m-warn-soft: rgba(139, 58, 42, 0.08);
+  --m-warn-line: rgba(139, 58, 42, 0.22);
   --m-danger: #b42318;
+  --m-danger-soft: rgba(180, 35, 24, 0.07);
+  --m-danger-line: rgba(180, 35, 24, 0.22);
+  --m-info-soft: rgba(26, 69, 55, 0.08);
+  --m-info-line: rgba(26, 69, 55, 0.22);
 
   --m-radius: 8px;
   --m-radius-sm: 6px;
@@ -54,6 +61,28 @@
   --m-font: var(--font-sans), 'IBM Plex Sans', system-ui, sans-serif;
   --m-serif: var(--font-serif), 'Instrument Serif', Georgia, serif;
   --m-mono: var(--font-mono), 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* ── shadcn tokens → Meridian institutional (stone + pine) ── */
+  --background: 220 14% 96%;
+  --foreground: 222 47% 8%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 8%;
+  --primary: 158 45% 18%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 94%;
+  --secondary-foreground: 222 30% 20%;
+  --muted: 220 14% 94%;
+  --muted-foreground: 215 14% 40%;
+  --accent: 158 30% 94%;
+  --accent-foreground: 158 45% 18%;
+  --destructive: 4 72% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 13% 88%;
+  --input: 220 13% 88%;
+  --ring: 158 45% 18%;
+  --radius: 0.5rem;
 }
 
 html {
@@ -234,7 +263,7 @@ html {
   }
   .m-table tbody tr:last-child { border-bottom: none; }
   .m-table tbody tr:hover { background: var(--m-surface-2); }
-  .m-table td { @apply px-5 py-3.5 text-[14px]; }
+  .m-table td { @apply px-4 py-3 text-[13px]; }
 
   .m-badge {
     @apply inline-flex items-center rounded px-2 py-0.5 text-[11px] font-semibold tabular-nums;
@@ -248,9 +277,21 @@ html {
   }
   .m-badge-mid {
     @apply m-badge;
-    background: rgba(154, 103, 0, 0.1);
+    background: var(--m-surface-3);
+    color: var(--m-muted);
+    box-shadow: inset 0 0 0 1px var(--m-border-strong);
+  }
+  .m-badge-notice {
+    @apply m-badge;
+    background: var(--m-warn-soft);
     color: var(--m-warn);
-    box-shadow: inset 0 0 0 1px rgba(154, 103, 0, 0.25);
+    box-shadow: inset 0 0 0 1px var(--m-warn-line);
+  }
+  .m-badge-info {
+    @apply m-badge;
+    background: var(--m-info-soft);
+    color: var(--m-accent);
+    box-shadow: inset 0 0 0 1px var(--m-info-line);
   }
   .m-badge-low {
     @apply m-badge;
@@ -266,15 +307,65 @@ html {
   }
   .m-alert-error {
     @apply rounded-md px-4 py-3 text-[13px];
-    border: 1px solid rgba(180, 35, 24, 0.25);
-    background: rgba(180, 35, 24, 0.06);
+    border: 1px solid var(--m-danger-line);
+    background: var(--m-danger-soft);
     color: var(--m-danger);
   }
   .m-alert-warn {
     @apply rounded-md px-4 py-3 text-[13px];
-    border: 1px solid rgba(154, 103, 0, 0.25);
-    background: rgba(154, 103, 0, 0.08);
+    border: 1px solid var(--m-warn-line);
+    background: var(--m-warn-soft);
     color: var(--m-warn);
+  }
+  .m-alert-info {
+    @apply rounded-md px-4 py-3 text-[13px];
+    border: 1px solid var(--m-info-line);
+    background: var(--m-info-soft);
+    color: var(--m-accent);
+  }
+  .m-alert-warn strong,
+  .m-alert-info strong,
+  .m-alert-error strong {
+    font-weight: 600;
+  }
+  .m-link {
+    color: var(--m-accent);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .m-link:hover { text-decoration: underline; color: var(--m-accent-hover); }
+  .m-link-muted {
+    color: var(--m-muted);
+    font-weight: 500;
+  }
+  .m-link-muted:hover { color: var(--m-text); text-decoration: underline; }
+  .m-link-warn {
+    color: var(--m-warn);
+    font-weight: 500;
+  }
+  .m-link-warn:hover { text-decoration: underline; color: var(--m-accent-hover); }
+  .m-text-warn { color: var(--m-warn); }
+  .m-text-ok { color: var(--m-ok); }
+  .m-banner {
+    @apply border-b px-4 py-2 text-[12px];
+  }
+  .m-banner-warn {
+    @apply m-banner;
+    border-color: var(--m-warn-line);
+    background: var(--m-warn-soft);
+    color: var(--m-warn);
+  }
+  .m-banner-info {
+    @apply m-banner;
+    border-color: var(--m-info-line);
+    background: var(--m-info-soft);
+    color: var(--m-accent);
+  }
+  .m-banner-error {
+    @apply m-banner;
+    border-color: var(--m-danger-line);
+    background: var(--m-danger-soft);
+    color: var(--m-danger);
   }
 
   .m-loader {
@@ -470,6 +561,22 @@ html {
     border-radius: var(--m-radius-lg);
     box-shadow: var(--m-shadow-lg);
   }
+  .m-product-frame-bleed {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: none;
+    box-shadow:
+      0 40px 120px -24px rgba(0, 0, 0, 0.75),
+      0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .m-landing-preview {
+    animation: m-rise-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+  .m-landing-preview-fade {
+    @apply pointer-events-none absolute inset-x-0 bottom-0;
+    height: 34%;
+    background: linear-gradient(180deg, transparent 0%, rgba(7, 9, 12, 0.35) 40%, var(--ml-bg) 100%);
+  }
   .m-product-frame-chrome {
     @apply flex items-center gap-3 border-b px-4 py-2.5;
     border-color: var(--m-border);
@@ -631,13 +738,13 @@ html {
     background: var(--m-sidebar-active-bg) !important;
     color: var(--m-sidebar-active-text) !important;
     font-weight: 600;
-    box-shadow: inset 0 0 0 1px rgba(166, 230, 198, 0.18);
+    box-shadow: inset 3px 0 0 0 var(--m-accent);
   }
   .m-nav-item-rich { @apply items-start py-2.5; }
   .m-nav-badge {
     @apply inline-flex h-4 min-w-[16px] items-center justify-center rounded px-1 text-[10px] font-semibold tabular-nums;
-    background: rgba(166, 230, 198, 0.18);
-    color: #d8f5e6;
+    background: rgba(255, 255, 255, 0.12);
+    color: #e8edf5;
   }
 
   .m-workflow-step { color: var(--m-muted); }
@@ -727,16 +834,14 @@ html {
     color: var(--m-muted);
   }
   .m-empty-state-steps {
-    @apply mt-10 w-full space-y-4 text-left;
+    @apply mt-8 w-full space-y-3 text-left;
   }
   .m-empty-state-steps li {
-    @apply flex gap-4 rounded-md border p-4;
-    border-color: var(--m-border);
-    background: var(--m-surface-2);
+    @apply flex gap-3;
   }
   .m-empty-state-step-num {
-    @apply shrink-0 font-mono text-[11px] font-semibold tabular-nums;
-    color: var(--m-accent);
+    @apply shrink-0 text-[12px] font-semibold tabular-nums;
+    color: var(--m-muted-2);
   }
 
   .m-row-attention { background: var(--m-accent-soft); }

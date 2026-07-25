@@ -15,7 +15,7 @@ function StatusRow({ ok, label, detail, action }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span
-            className={`inline-block h-2 w-2 shrink-0 rounded-full ${ok ? 'bg-[color:var(--m-accent)]' : ok === false ? 'bg-amber-400' : 'bg-[color:var(--m-muted-2)]'}`}
+            className={`inline-block h-2 w-2 shrink-0 rounded-full ${ok ? 'bg-[color:var(--m-accent)]' : ok === false ? 'bg-[color:var(--m-warn)]' : 'bg-[color:var(--m-muted-2)]'}`}
             aria-hidden
           />
           <span className="text-[14px] font-medium text-[color:var(--m-text)]">{label}</span>
@@ -144,7 +144,7 @@ export default function DemoPage() {
   return (
     <WorkspaceShell
       title="Demo checklist"
-      subtitle={demoReady ? 'Ready to record' : 'Fix amber items, then record'}
+      subtitle={demoReady ? 'Ready to record' : 'Fix failing items, then record'}
       actions={(
         <Link href="/flow" className="m-btn-primary m-btn-sm">
           Start on Deal Flow
@@ -152,14 +152,14 @@ export default function DemoPage() {
       )}
     >
       <WorkspacePage width="medium">
-        <div className={`mb-6 rounded-xl border px-4 py-3 ${demoReady ? 'border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)]' : 'border-amber-400/30 bg-amber-400/10'}`}>
-          <p className={`text-[13px] font-semibold ${demoReady ? 'text-[color:var(--m-accent)]' : 'text-amber-200'}`}>
-            {demoReady ? 'Green light — open Deal Flow and hit record.' : `${readyCount}/5 checks passing — see below.`}
+        <div className={`mb-6 ${demoReady ? 'm-alert-info' : 'm-alert-warn'}`}>
+          <p className="text-[13px] font-semibold">
+            {demoReady ? 'Ready — open Deal Flow and hit record.' : `${readyCount}/5 checks passing — see below.`}
           </p>
-          <p className="mt-1 text-[13px]" style={{ color: 'var(--m-muted)' }}>
+          <p className="mt-1 text-[13px] opacity-80">
             Staging: {typeof window !== 'undefined' ? window.location.origin : 'https://meridian-stg.vercel.app'}
             {' · '}
-            Mentor kit: <code className="rounded bg-white/10 px-1 text-[color:var(--m-muted)]">docs/mentor-send-package.md</code>
+            Mentor kit: <code className="rounded px-1" style={{ background: 'var(--m-surface-3)' }}>docs/mentor-send-package.md</code>
           </p>
         </div>
 
@@ -251,7 +251,7 @@ export default function DemoPage() {
               detail={
                 health.features?.auth
                   ? 'Live keys — no dev banner'
-                  : 'pk_test is fine for demo; pk_live removes the yellow dev banner'
+                  : 'pk_test is fine for demo; pk_live removes the Clerk test banner'
               }
             />
           </div>

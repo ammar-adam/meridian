@@ -78,7 +78,7 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 rounded-md bg-amber-400/10 px-3 py-2 text-[11px] font-medium text-amber-200">
+            <p className="m-alert-info mt-4 !px-3 !py-2 text-[11px] font-medium">
               Early access — first 10 funds onboard free for 60 days
             </p>
           </div>

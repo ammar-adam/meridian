@@ -25,6 +25,25 @@ import WorkspacePage, { WorkspaceSection } from '@/components/workspace-page'
 import { learningAppliedMessage } from '@/lib/learning-preview'
 import { normalizeUrl, extractDomain } from '@/lib/url-utils'
 import { validateBriefUrl } from '@/lib/brief-url'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from '@/components/ui/table'
 
 const STEPS = [
   { id: 'scrape', label: 'Scrape' },
@@ -202,12 +221,10 @@ export default function GenerateWorkspace() {
     // Auto/Quick paint Instant first — Perplexity only required for Deep.
     const perplexityRequired = mode === 'deep'
 
-    if (apiHealth && !apiHealth.features?.aiGeneration) {
-      setError('API keys not configured — add ANTHROPIC_API_KEY to .env.local')
-      return
-    }
+    // Don't hard-block on /api/health — preview/local can report false negatives
+    // while staging already has keys. Fail on the generate call instead.
     if (apiHealth && perplexityRequired && !apiHealth.features?.deepResearch) {
-      setError('PERPLEXITY_API_KEY required for Deep research — or use Auto/Instant')
+      setError('Deep research needs Perplexity configured — switch to Auto or Instant')
       return
     }
 
@@ -344,201 +361,207 @@ export default function GenerateWorkspace() {
 
   return (
     <>
-      {loading && (
-        <div className="m-overlay">
-          <div className="m-modal">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-[13px] font-medium">Building fund-native brief</span>
-              <span className="font-mono text-[11px]" style={{ color: 'var(--m-muted)' }}>{formatElapsed(elapsed)}</span>
-            </div>
-            <div className="mb-4 h-0.5 overflow-hidden rounded-full" style={{ background: 'var(--m-border)' }}>
-              <div className="h-full transition-all" style={{ width: `${progress}%`, background: 'var(--m-text)' }} />
-            </div>
-            <ul className="mb-4 space-y-2">
-              {STEPS.map(step => (
-                <li key={step.id} className="flex items-center gap-2 font-mono text-[11px]">
-                  <span style={{ color: stepStatus[step.id] === 'done' ? '#059669' : stepStatus[step.id] === 'active' ? 'var(--m-text)' : 'var(--m-muted-2)' }}>
-                    {stepStatus[step.id] === 'done' ? '✓' : stepStatus[step.id] === 'active' ? '…' : '·'}
+      <Dialog open={loading} onOpenChange={(open) => {
+        if (!open) {
+          abortRef.current?.abort()
+          setLoading(false)
+          setStepStatus({})
+        }
+      }}>
+        <DialogContent className="sm:max-w-md" onPointerDownOutside={(e) => e.preventDefault()}>
+          <DialogHeader>
+            <DialogTitle className="text-[14px]">Building fund-native brief</DialogTitle>
+            <DialogDescription className="font-mono text-[11px]">
+              {formatElapsed(elapsed)}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="h-1 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full bg-primary transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <ul className="space-y-2">
+            {STEPS.map(step => {
+              const status = stepStatus[step.id]
+              return (
+                <li key={step.id} className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                  <span className={status === 'done' ? 'text-primary' : status === 'active' ? 'text-foreground' : ''}>
+                    {status === 'done' ? '✓' : status === 'active' ? '…' : '·'}
                   </span>
-                  <span>{step.label}</span>
+                  <span className={status === 'active' ? 'text-foreground' : ''}>{step.label}</span>
                 </li>
-              ))}
-            </ul>
-            {stepStatus.generate === 'active' && (
-              <p className="mb-3 rounded-md border px-3 py-2 text-[11px]" style={{ borderColor: 'var(--m-border)', background: 'var(--m-surface-2)', color: 'var(--m-muted)' }}>
-                Drafting the thesis band against your fund mandate — the section GPs forward.
-              </p>
-            )}
-            {learningNote && stepStatus.generate === 'active' && (
-              <p className="mb-3 rounded-md border border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)] px-3 py-2 text-[11px] text-[color:var(--m-accent)]">
-                {learningNote}
-              </p>
-            )}
-            {slowWarning && (
-              <p className="m-alert-warn mb-3">
+              )
+            })}
+          </ul>
+          {stepStatus.generate === 'active' && (
+            <p className="rounded-md border bg-muted/50 px-3 py-2 text-[11px] text-muted-foreground">
+              Drafting the thesis band against your fund mandate.
+            </p>
+          )}
+          {learningNote && stepStatus.generate === 'active' && (
+            <p className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-[11px] text-primary">
+              {learningNote}
+            </p>
+          )}
+          {slowWarning && (
+            <Alert>
+              <AlertDescription className="text-[12px]">
                 {researchMode === 'deep'
                   ? 'Deep research can take 3–5 minutes. Switch to Auto/Quick or cancel.'
                   : 'Still working — research may be running ahead of generate.'}
-              </p>
-            )}
-            <button onClick={() => { abortRef.current?.abort(); setLoading(false); setStepStatus({}) }} className="m-btn-secondary w-full">
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+              </AlertDescription>
+            </Alert>
+          )}
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => {
+              abortRef.current?.abort()
+              setLoading(false)
+              setStepStatus({})
+            }}
+          >
+            Cancel
+          </Button>
+        </DialogContent>
+      </Dialog>
 
-      <WorkspacePage width="narrow">
-        {apiHealth && !apiHealth.features?.aiGeneration && (
-          <p className="m-alert-error mb-4">
-            Missing ANTHROPIC_API_KEY — brief generation will fail. Configure `.env.local` first.
-          </p>
-        )}
-
-        <WorkspaceSection
-          title="Company URL"
-          description="Drop a URL, contact export, or company list — we handle the rest."
-        >
+      <WorkspacePage width="medium" className="max-w-xl">
+        <WorkspaceSection title="Company URL" description="Paste a domain — Meridian builds a fund-native brief against your mandate." panel>
           {needsDomainHint && (
-            <div className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[13px] text-amber-200">
-              <p className="font-medium">Add a website for {needsDomainHint.name}</p>
-              <p className="mt-1 text-amber-100/80">
+            <Alert className="mb-4">
+              <AlertTitle>Add a website for {needsDomainHint.name}</AlertTitle>
+              <AlertDescription>
                 {needsDomainHint.founder
-                  ? `We have founder ${needsDomainHint.founder} from community sources, but need a live domain to scrape and brief.`
+                  ? `Founder ${needsDomainHint.founder} is on file — need a live domain to brief.`
                   : 'This company needs a live domain before Meridian can build a brief.'}
-              </p>
-            </div>
+              </AlertDescription>
+            </Alert>
           )}
           {cachedResearch?.sections?.length > 0 && !loading && (
-            <div className="mb-4 rounded-lg border border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)] px-4 py-3 text-[13px] text-[color:var(--m-accent)]">
-              <p className="font-medium">Cached research on file</p>
-              <p className="mt-1">
-                {cachedResearch.sections.length} section{cachedResearch.sections.length === 1 ? '' : 's'} from a prior brief
-                {' '}({cachedResearch.sections.map(s => s.section).slice(0, 4).join(', ')})
-                — we&apos;ll warm-start instead of restarting from zero.
-              </p>
-            </div>
+            <Alert className="mb-4">
+              <AlertDescription>
+                Cached research ready ({cachedResearch.sections.length} sections) — warm start.
+              </AlertDescription>
+            </Alert>
           )}
-          <IntakeDropzone
-            compact
-            className="mb-4"
-            onIntake={(payload) => {
-              if (payload.kind === 'company_urls') {
-                if (payload.companyUrls.length > 1) {
-                  sessionStorage.setItem('meridian_batch_urls', JSON.stringify(payload.companyUrls))
+          <form id="generate-form" onSubmit={handleGenerate} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="company-url" className="sr-only">Company URL</Label>
+              <Input
+                id="company-url"
+                type="text"
+                value={url}
+                onChange={(e) => {
+                  setUrl(e.target.value)
+                  if (error) setError('')
+                }}
+                placeholder="company.com"
+                disabled={loading}
+                className={displayUrlError ? 'border-destructive focus-visible:ring-destructive' : ''}
+              />
+              {displayUrlError && (
+                <p className="text-[12px] text-destructive">{displayUrlError}</p>
+              )}
+            </div>
+            <IntakeDropzone
+              compact
+              onIntake={(payload) => {
+                if (payload.kind === 'company_urls') {
+                  if (payload.companyUrls.length > 1) {
+                    sessionStorage.setItem('meridian_batch_urls', JSON.stringify(payload.companyUrls))
+                    router.push('/lists')
+                    return
+                  }
+                  setUrl(payload.companyUrls[0])
+                  return
+                }
+                if (payload.kind === 'pipeline' && payload.pipeline?.length > 1) {
+                  const urls = payload.pipeline.map(c => c.url || (c.domain ? `https://${c.domain}` : '')).filter(Boolean)
+                  sessionStorage.setItem('meridian_batch_urls', JSON.stringify(urls))
                   router.push('/lists')
                   return
                 }
-                setUrl(payload.companyUrls[0])
-                return
-              }
-              if (payload.kind === 'pipeline' && payload.pipeline?.length > 1) {
-                const urls = payload.pipeline.map(c => c.url || (c.domain ? `https://${c.domain}` : '')).filter(Boolean)
-                sessionStorage.setItem('meridian_batch_urls', JSON.stringify(urls))
-                router.push('/lists')
-                return
-              }
-              if (payload.kind === 'company_url') {
-                setUrl(payload.companyUrls[0])
-                return
-              }
-              if (payload.kind === 'pipeline' && payload.pipeline?.[0]) {
-                const c = payload.pipeline[0]
-                setUrl(c.url || (c.domain ? `https://${c.domain}` : ''))
-              }
-            }}
-            hint="Company URL, .vcf contacts, or pasted list"
-          />
-          <form id="generate-form" onSubmit={handleGenerate}>
-            <input
-              id="company-url"
-              type="text"
-              value={url}
-              onChange={(e) => {
-                setUrl(e.target.value)
-                if (error) setError('')
+                if (payload.kind === 'company_url') {
+                  setUrl(payload.companyUrls[0])
+                  return
+                }
+                if (payload.kind === 'pipeline' && payload.pipeline?.[0]) {
+                  const c = payload.pipeline[0]
+                  setUrl(c.url || (c.domain ? `https://${c.domain}` : ''))
+                }
               }}
-              placeholder="company.com"
-              disabled={loading}
-              className={displayUrlError ? 'm-input ring-1 ring-red-300' : 'm-input'}
+              hint="Or drop a URL, .vcf, or pasted list"
             />
-            {displayUrlError && (
-              <p className="mt-2 text-[12px] text-red-600">{displayUrlError}</p>
-            )}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {Object.values(RESEARCH_MODES).map(m => (
-                <button
-                  key={m.id}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => setResearchMode(m.id)}
-                  className={`rounded-md px-3 py-1.5 text-[12px] font-medium ring-1 transition ${
-                    researchMode === m.id
-                      ? 'bg-[color:var(--m-accent)] text-white ring-[color:var(--m-accent)]'
-                      : 'bg-[color:var(--m-surface-2)] text-[color:var(--m-muted)] ring-[color:var(--m-border)] hover:bg-[color:var(--m-surface-3)]'
-                  }`}
-                >
-                  {m.label} · {m.hint}
-                </button>
-              ))}
-            </div>
+            <Tabs value={researchMode} onValueChange={setResearchMode}>
+              <TabsList className="h-8 w-full justify-start">
+                {Object.values(RESEARCH_MODES).map(m => (
+                  <TabsTrigger
+                    key={m.id}
+                    value={m.id}
+                    disabled={loading}
+                    title={m.hint}
+                    className="h-7 flex-1 px-2 text-[12px]"
+                  >
+                    {m.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
             {previewScraped && (
               <BriefPreview
                 scraped={previewScraped}
                 loading={loading}
                 researchMode={researchMode}
-                className="mt-4 mb-4"
               />
             )}
-            <button type="submit" disabled={loading || !url.trim()} className="m-btn-primary mt-4 w-full">
+            <Button type="submit" disabled={loading || !url.trim()} className="w-full">
               {loading ? 'Running…' : 'Generate brief'}
-            </button>
+            </Button>
           </form>
 
           {existingBrief && !loading && (
-            <div className="mt-4 flex flex-col gap-3 rounded-lg border px-4 py-3" style={{ borderColor: 'var(--m-border)', background: 'var(--m-surface)' }}>
-              <p className="text-[13px]" style={{ color: 'var(--m-muted)' }}>
-                Brief saved {formatBriefAge(existingBrief.savedAt)} — open existing or regenerate.
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+              <p className="text-[13px] text-muted-foreground">
+                Brief saved {formatBriefAge(existingBrief.savedAt)}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => viewMemo(existingBrief.id)} className="m-btn-primary m-btn-sm">
+              <div className="flex gap-1.5">
+                <Button type="button" size="sm" variant="outline" onClick={() => viewMemo(existingBrief.id)}>
                   Open
-                </button>
-                <button type="button" onClick={() => runPipeline(true)} className="m-btn-secondary m-btn-sm">
+                </Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => runPipeline(true)}>
                   Regenerate
-                </button>
+                </Button>
               </div>
             </div>
           )}
         </WorkspaceSection>
 
-        <p className="mt-6 text-center text-[13px]" style={{ color: 'var(--m-muted)' }}>
-          Need sourcing?{' '}
-          <Link href="/discover" className="font-medium hover:underline" style={{ color: 'var(--m-accent)' }}>
-            Run a thesis search in Discover →
-          </Link>
-        </p>
-
         {error && !loading && (
           <div className="mt-4 space-y-2">
-            <p className="m-alert-error">{error}</p>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
             {error.includes('retry research') && (
-              <button
+              <Button
                 type="button"
-                className="m-btn-secondary w-full"
+                variant="outline"
+                className="w-full"
                 onClick={() => { setError(''); runPipeline(false, { retryResearch: true }) }}
               >
                 Retry research only
-              </button>
+              </Button>
             )}
             {error.includes('timed out') && researchMode !== 'deep' && (
-              <button
+              <Button
                 type="button"
-                className="m-btn-secondary w-full"
+                variant="outline"
+                className="w-full"
                 onClick={() => { setError(''); runPipeline(false, { deep: true }) }}
               >
                 Retry with Deep research (~5 min)
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -548,30 +571,35 @@ export default function GenerateWorkspace() {
             title="Recent briefs"
             description="Continue reviewing or open the full library"
             actions={
-              <div className="flex gap-2">
-                <Link href="/library" className="m-btn-ghost m-btn-sm">View all</Link>
-              </div>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/library">View all</Link>
+              </Button>
             }
-            bare
           >
-            <div className="m-table-wrap">
-              <table className="m-table !min-w-0">
-                <tbody>
+            <div className="overflow-hidden rounded-lg border bg-card">
+              <Table>
+                <TableBody>
                   {library.slice(0, 5).map(entry => (
-                    <tr key={entry.id} onClick={() => viewMemo(entry.id)} className="cursor-pointer">
-                      <td className="font-medium">{entry.companyName}</td>
-                      <td className="text-[13px]" style={{ color: 'var(--m-muted)' }}>{entry.round}</td>
-                      <td>
+                    <TableRow
+                      key={entry.id}
+                      className="cursor-pointer"
+                      onClick={() => viewMemo(entry.id)}
+                    >
+                      <TableCell className="font-medium">{entry.companyName}</TableCell>
+                      <TableCell className="text-muted-foreground">{entry.round}</TableCell>
+                      <TableCell>
                         {entry.outcome ? (
-                          <span className={entry.outcome === 'pursue' ? 'm-outcome-pursue' : 'm-outcome-pass'}>{entry.outcome}</span>
+                          <Badge variant="outline" className="capitalize text-[10px]">
+                            {entry.outcome}
+                          </Badge>
                         ) : (
-                          <span className="m-outcome-pending">Review</span>
+                          <Badge variant="secondary" className="text-[10px]">Review</Badge>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </WorkspaceSection>
         )}

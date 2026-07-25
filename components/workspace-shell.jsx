@@ -3,38 +3,52 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import {
+  BriefcaseBusiness,
+  Compass,
+  FileText,
+  Library,
+  Crosshair,
+  GraduationCap,
+  ShieldCheck,
+  Settings,
+  Plus,
+} from 'lucide-react'
 import { getWorkspaceSnapshot } from '@/lib/workspace-snapshot'
 import FundGate from '@/components/fund-gate'
-import WorkflowStrip from '@/components/workflow-strip'
-import WorkspaceContextBar from '@/components/workspace-context-bar'
 import AuthBar from '@/components/auth-bar'
 import ClerkLiveBanner from '@/components/clerk-live-banner'
 import DemoEnvBanner from '@/components/demo-env-banner'
 import { FundSwitcher } from '@/components/context-switcher'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { cn } from '@/lib/utils'
 
 const NAV_GROUPS = [
   {
-    label: 'Core',
+    label: 'Workspace',
     items: [
-      { href: '/flow', label: 'Deal Flow', desc: 'Campus companies → mandate', primary: true },
-      { href: '/discover', label: 'Discover', desc: 'Thesis search' },
-      { href: '/brief', label: 'Brief', desc: 'URL → one-pager' },
-      { href: '/library', label: 'Library', desc: 'Saved briefs', badgeKey: 'pendingReview' },
-      { href: '/thesis', label: 'Thesis', desc: 'Pursue / pass', badgeKey: 'reviewedCount' },
+      { href: '/flow', label: 'Deal Flow', icon: BriefcaseBusiness, badgeKey: 'pendingReview' },
+      { href: '/discover', label: 'Discover', icon: Compass },
+      { href: '/brief', label: 'Brief', icon: FileText },
+      { href: '/library', label: 'Library', icon: Library, badgeKey: 'pendingReview' },
+      { href: '/thesis', label: 'Thesis', icon: Crosshair, badgeKey: 'reviewedCount' },
     ],
   },
   {
-    label: 'More',
+    label: 'Firm',
     items: [
-      { href: '/schools', label: 'Schools', desc: 'Campus ecosystems' },
-      { href: '/pilot', label: 'Coverage', desc: 'Proof numbers' },
+      { href: '/schools', label: 'Schools', icon: GraduationCap },
+      { href: '/pilot', label: 'Coverage', icon: ShieldCheck },
+      { href: '/fund', label: 'Settings', icon: Settings },
     ],
   },
 ]
 
-export default function WorkspaceShell({ children, title, subtitle, actions }) {
+export default function WorkspaceShell({ children, title, subtitle, actions, hideNewBrief = false }) {
   const pathname = usePathname()
-  const [health, setHealth] = useState(null)
   const [snap, setSnap] = useState(null)
 
   function refreshSnap() {
@@ -42,7 +56,6 @@ export default function WorkspaceShell({ children, title, subtitle, actions }) {
   }
 
   useEffect(() => {
-    fetch('/api/health').then(r => r.json()).then(setHealth).catch(() => {})
     refreshSnap()
     window.addEventListener('meridian-context-change', refreshSnap)
     return () => window.removeEventListener('meridian-context-change', refreshSnap)
@@ -59,126 +72,97 @@ export default function WorkspaceShell({ children, title, subtitle, actions }) {
     <FundGate>
       <DemoEnvBanner />
       <ClerkLiveBanner />
-      <div className="flex h-screen overflow-hidden" style={{ background: 'var(--m-bg)' }}>
-        <aside className="m-workspace-sidebar flex w-[248px] shrink-0 flex-col">
-          <div className="border-b px-4 py-4" style={{ borderColor: 'var(--m-sidebar-border)' }}>
-            <Link href="/" className="mb-3 flex items-center gap-3">
-              <div className="m-logo text-[12px]">M</div>
-              <div className="min-w-0">
-                <div className="m-serif text-[15px] text-white">Meridian</div>
-                <div className="text-[11px]" style={{ color: 'var(--m-sidebar-muted)' }}>Change firm anytime</div>
-              </div>
+      <div className="flex h-screen overflow-hidden bg-[#f4f5f7]">
+        {/* Ink rail — Quiet Capital, not Stripe light gray */}
+        <aside className="flex w-[232px] shrink-0 flex-col border-r border-white/10 bg-[#0c1118]">
+          <div className="border-b border-white/10 px-3.5 py-4">
+            <Link href="/" className="mb-3.5 flex items-center gap-2.5 px-0.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-[#1a4537] text-[12px] font-semibold tracking-tight text-white">
+                M
+              </span>
+              <span className="text-[15px] font-semibold tracking-tight text-white">Meridian</span>
             </Link>
             <FundSwitcher variant="sidebar" onChange={refreshSnap} />
           </div>
 
-          <nav className="flex-1 overflow-y-auto px-3 py-4">
-            {NAV_GROUPS.map(group => (
-              <div key={group.label} className="mb-5 last:mb-0">
-                <div className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--m-sidebar-muted)' }}>
+          <ScrollArea className="flex-1 px-2.5 py-3">
+            {NAV_GROUPS.map((group, gi) => (
+              <div key={group.label} className={cn(gi > 0 && 'mt-6')}>
+                <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white/30">
                   {group.label}
                 </div>
-                <div className="flex flex-col gap-0.5">
+                <nav className="flex flex-col gap-0.5">
                   {group.items.map(item => {
                     const active = pathname === item.href || pathname.startsWith(item.href + '/')
                     const badge = navBadge(item.badgeKey)
+                    const Icon = item.icon
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`m-nav-item m-nav-item-rich ${active ? 'm-nav-item-active' : ''}`}
+                        className={cn(
+                          'group flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors',
+                          active
+                            ? 'bg-white/10 text-white'
+                            : 'text-white/55 hover:bg-white/[0.05] hover:text-white',
+                        )}
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[13px]">{item.label}</span>
-                            {badge != null && <span className="m-nav-badge">{badge}</span>}
-                          </div>
-                          <div className="m-nav-desc mt-0.5 text-[11px] font-normal leading-snug">{item.desc}</div>
-                        </div>
+                        <Icon
+                          className={cn(
+                            'h-4 w-4 shrink-0',
+                            active ? 'text-white' : 'text-white/35 group-hover:text-white/60',
+                          )}
+                        />
+                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        {badge != null && (
+                          <Badge
+                            variant="secondary"
+                            className="h-5 min-w-5 justify-center border-0 bg-white/12 px-1.5 text-[10px] font-semibold text-white"
+                          >
+                            {badge}
+                          </Badge>
+                        )}
                       </Link>
                     )
                   })}
-                </div>
+                </nav>
               </div>
             ))}
-          </nav>
-
-          <div className="border-t px-3 py-4" style={{ borderColor: 'var(--m-sidebar-border)' }}>
-            <Link href="/fund" className="m-nav-item m-nav-item-rich">
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-medium">Fund settings</div>
-                <div className="m-nav-desc truncate text-[11px]">Thesis & portfolio</div>
-              </div>
-            </Link>
-
-            {health && (
-              <div className="m-sidebar-panel mt-3 px-3 py-2.5">
-                <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--m-sidebar-muted)' }}>
-                  Status
-                </div>
-                {(() => {
-                  const required = [
-                    { on: health.features?.aiGeneration, label: 'Claude' },
-                    { on: health.features?.deepResearch, label: 'Research' },
-                    { on: health.features?.persistence, label: 'Database' },
-                  ]
-                  const failing = required.filter(s => !s.on)
-                  const optionalOn = [
-                    health.features?.indexChecks && 'StartupHub',
-                    health.features?.shareLinks && 'Share links',
-                    health.features?.serverPdf && 'Server PDF',
-                    health.features?.auth && 'Auth',
-                  ].filter(Boolean)
-
-                  if (failing.length === 0) {
-                    return (
-                      <>
-                        <div className="flex justify-between py-0.5 text-[11px]">
-                          <span style={{ color: 'var(--m-sidebar-text)' }}>Core systems</span>
-                          <span className="font-medium" style={{ color: '#a6e6c6' }}>ok</span>
-                        </div>
-                        {optionalOn.length > 0 && (
-                          <div className="mt-1 text-[10px] leading-relaxed" style={{ color: 'var(--m-sidebar-muted)' }}>
-                            {optionalOn.join(' · ')}
-                          </div>
-                        )}
-                      </>
-                    )
-                  }
-
-                  return failing.map(s => (
-                    <div key={s.label} className="flex justify-between py-0.5 text-[11px]">
-                      <span style={{ color: 'var(--m-sidebar-text)' }}>{s.label}</span>
-                      <span className="font-medium" style={{ color: '#f0c674' }}>off</span>
-                    </div>
-                  ))
-                })()}
-              </div>
-            )}
-          </div>
+          </ScrollArea>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex min-h-14 shrink-0 items-center justify-between gap-4 border-b px-5 py-2.5 sm:px-6" style={{ borderColor: 'var(--m-border)', background: 'var(--m-surface)' }}>
+        <div className="flex min-w-0 flex-1 flex-col bg-[#f4f5f7]">
+          <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[#e2e5ea] bg-[#f4f5f7] px-5">
             <div className="min-w-0 flex-1">
               {title && (
-                <h1 className="truncate text-[17px] font-semibold tracking-tight" style={{ color: 'var(--m-text)' }}>
-                  {title}
-                </h1>
+                <div className="flex min-w-0 items-baseline gap-2">
+                  <h1 className="truncate text-[15px] font-semibold tracking-tight text-[#0b1220]">
+                    {title}
+                  </h1>
+                  {subtitle && (
+                    <p className="truncate text-[12px] text-[#5c677a]">{subtitle}</p>
+                  )}
+                </div>
               )}
-              {subtitle && <p className="mt-0.5 truncate text-[13px] leading-snug" style={{ color: 'var(--m-muted)' }}>{subtitle}</p>}
             </div>
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
               {actions}
+              {(actions || !hideNewBrief) && (
+                <Separator orientation="vertical" className="mx-1 hidden h-4 sm:block" />
+              )}
               <AuthBar />
-              <Link href="/brief" className="m-btn-primary m-btn-sm">New brief</Link>
+              {!hideNewBrief && pathname !== '/brief' && (
+                <Button asChild size="sm" className="bg-[#1a4537] hover:bg-[#123328]">
+                  <Link href="/brief">
+                    <Plus className="h-3.5 w-3.5" />
+                    New brief
+                  </Link>
+                </Button>
+              )}
             </div>
           </header>
 
-          <WorkflowStrip />
-          <WorkspaceContextBar />
-
-          <main className="flex-1 overflow-y-auto" style={{ background: 'var(--m-bg)' }}>{children}</main>
+          <main className="flex-1 overflow-y-auto">{children}</main>
         </div>
       </div>
     </FundGate>

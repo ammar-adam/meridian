@@ -45,14 +45,14 @@ export const brand = {
   muted: "#5b6475",
   muted2: "#8b93a7",
 
-  accent: "#1f4d3d",
-  accentHover: "#163a2e",
-  accentSoft: "rgba(31, 77, 61, 0.09)",
-  accentLine: "rgba(31, 77, 61, 0.28)",
+  accent: "#1a4537",
+  accentHover: "#123328",
+  accentSoft: "rgba(26, 69, 55, 0.10)",
+  accentLine: "rgba(26, 69, 55, 0.32)",
   accentOn: "#ffffff",
 
-  sidebar: "#111827",
-  sidebarText: "#9aa3b5",
+  sidebar: "#0c1118",
+  sidebarText: "#c5ccd8",
 };
 ```
 
@@ -67,7 +67,7 @@ export const brand = {
 
 | Effect | Recipe |
 |--------|--------|
-| Landing wash | Cool gray linear `#e8eaef → #f2f3f5` + soft pine radial at 7% opacity |
+| Landing wash | Cool gray linear `#e8eaef → #f2f3f5` + soft pine radial at ~9% opacity (light Quiet Capital — no neon mint) |
 | Grain | Fractal-noise SVG at ~3.5% opacity |
 | Product frame | White surface, 1px slate border, soft shadow `0 28px 56px rgba(15,23,42,0.12)` |
 | Evidence chip | Pine soft fill + pine line border, mono 9–11px |

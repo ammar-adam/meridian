@@ -10,6 +10,15 @@ import {
   setActiveStrategyId,
   ensureActiveFund,
 } from '@/lib/fund-profile'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 
 function useFundContext(onChange) {
   const [funds, setFunds] = useState([])
@@ -34,7 +43,6 @@ function useFundContext(onChange) {
 
   function changeFirm(id) {
     if (!id) return
-    // setActiveFundId → writeStore already dispatches meridian-context-change.
     setActiveFundId(id)
     const next = getFundProfile(id)
     setActiveId(id)
@@ -45,7 +53,6 @@ function useFundContext(onChange) {
 
   function changeVehicle(id) {
     if (!id) return
-    // setActiveStrategyId → writeStore already dispatches meridian-context-change.
     setActiveStrategyId(id)
     setStrategyId(id)
     setFund(getFundProfile())
@@ -59,93 +66,101 @@ function useFundContext(onChange) {
 export function FundSwitcher({ onChange, variant = 'bar' }) {
   const { funds, fund, activeId, strategyId, changeFirm, changeVehicle } = useFundContext(onChange)
   const strategies = fund?.strategies || []
-  const dark = variant === 'sidebar'
+  const sidebar = variant === 'sidebar'
 
   if (funds.length === 0) {
     return (
-      <div className={dark ? 'space-y-2' : 'flex flex-wrap items-center gap-2'}>
-        <span className="text-[12px]" style={{ color: dark ? 'rgba(255,255,255,0.45)' : 'var(--m-muted)' }}>
+      <div className={sidebar ? 'space-y-1.5' : 'flex flex-wrap items-center gap-2'}>
+        <span className={sidebar ? 'text-[12px] text-white/40' : 'text-[12px] text-muted-foreground'}>
           No firm yet
         </span>
-        <Link
-          href="/fund/setup"
-          className={dark ? 'text-[12px] font-medium text-white/80 hover:text-white' : 'm-btn-ghost m-btn-sm'}
+        <Button
+          asChild
+          size="sm"
+          variant={sidebar ? 'ghost' : 'outline'}
+          className={sidebar ? 'h-7 px-2 text-white/80 hover:bg-white/10 hover:text-white' : 'h-7'}
         >
-          + Add firm
-        </Link>
+          <Link href="/fund/setup">Add firm</Link>
+        </Button>
       </div>
     )
   }
 
-  const selectStyle = dark
-    ? {
-        background: 'rgba(255,255,255,0.06)',
-        border: '1px solid rgba(255,255,255,0.12)',
-        color: '#f8fafc',
-        width: '100%',
-        borderRadius: '6px',
-        padding: '7px 10px',
-        fontSize: '12px',
-        outline: 'none',
-      }
-    : undefined
+  if (sidebar) {
+    return (
+      <div className="space-y-1.5">
+        <Select value={activeId} onValueChange={changeFirm}>
+          <SelectTrigger
+            aria-label="Active firm"
+            className="h-9 border-white/12 bg-white/[0.06] text-[12px] font-medium text-white shadow-none focus:ring-white/20 [&>svg]:text-white/45"
+          >
+            <SelectValue placeholder="Select firm" />
+          </SelectTrigger>
+          <SelectContent>
+            {funds.map(f => (
+              <SelectItem key={f.id} value={f.id}>{f.fundName}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {strategies.length > 1 && (
+          <Select value={strategyId || strategies[0]?.id} onValueChange={changeVehicle}>
+            <SelectTrigger
+              aria-label="Active fund vehicle"
+              className="h-8 border-white/10 bg-white/[0.04] text-[11px] text-white/70 shadow-none focus:ring-white/20 [&>svg]:text-white/35"
+            >
+              <SelectValue placeholder="Vehicle" />
+            </SelectTrigger>
+            <SelectContent>
+              {strategies.map(s => (
+                <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      </div>
+    )
+  }
 
   return (
-    <div className={dark ? 'space-y-2.5' : 'flex flex-wrap items-end gap-3'}>
-      <label className={dark ? 'block' : 'flex flex-col gap-1'}>
-        <span
-          className="text-[10px] font-semibold uppercase tracking-[0.12em]"
-          style={{ color: dark ? 'var(--m-sidebar-muted)' : 'var(--m-muted-2)' }}
-        >
-          Firm
-        </span>
-        <select
-          value={activeId}
-          onChange={(e) => changeFirm(e.target.value)}
-          className={dark ? undefined : 'm-select m-context-select min-w-[180px]'}
-          style={selectStyle}
-          aria-label="Active firm"
-        >
-          {funds.map(f => (
-            <option key={f.id} value={f.id}>{f.fundName}</option>
-          ))}
-        </select>
-      </label>
-
-      {strategies.length > 0 && (
-        <label className={dark ? 'block' : 'flex flex-col gap-1'}>
-          <span
-            className="text-[10px] font-semibold uppercase tracking-[0.12em]"
-            style={{ color: dark ? 'var(--m-sidebar-muted)' : 'var(--m-muted-2)' }}
-          >
-            Investing from
-          </span>
-          <select
-            value={strategyId || strategies[0]?.id}
-            onChange={(e) => changeVehicle(e.target.value)}
-            className={dark ? undefined : 'm-select m-context-select min-w-[160px]'}
-            style={selectStyle}
-            aria-label="Active fund vehicle"
-            disabled={strategies.length === 1}
-          >
-            {strategies.map(s => (
-              <option key={s.id} value={s.id}>{s.name}</option>
+    <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-col gap-1">
+        <span className="text-[10px] font-medium text-muted-foreground">Firm</span>
+        <Select value={activeId} onValueChange={changeFirm}>
+          <SelectTrigger className="h-8 min-w-[180px] text-[12px]" aria-label="Active firm">
+            <SelectValue placeholder="Select firm" />
+          </SelectTrigger>
+          <SelectContent>
+            {funds.map(f => (
+              <SelectItem key={f.id} value={f.id}>{f.fundName}</SelectItem>
             ))}
-          </select>
-        </label>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {strategies.length > 1 && (
+        <div className="flex flex-col gap-1">
+          <span className="text-[10px] font-medium text-muted-foreground">Vehicle</span>
+          <Select value={strategyId || strategies[0]?.id} onValueChange={changeVehicle}>
+            <SelectTrigger className="h-8 min-w-[160px] text-[12px]" aria-label="Active fund vehicle">
+              <SelectValue placeholder="Vehicle" />
+            </SelectTrigger>
+            <SelectContent>
+              {strategies.map(s => (
+                <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       )}
 
-      {!dark && (
-        <Link href="/fund/setup" className="m-btn-ghost m-btn-sm mb-0.5">
-          + Add firm
-        </Link>
-      )}
+      <Button asChild size="sm" variant="ghost" className={cn('mb-0.5')}>
+        <Link href="/fund/setup">Add firm</Link>
+      </Button>
     </div>
   )
 }
 
 export function StrategySwitcher() {
-  // Folded into FundSwitcher — kept as no-op export for older imports.
   return null
 }
 
@@ -165,5 +180,5 @@ export function ActiveContextLabel() {
   }, [])
 
   if (!label) return null
-  return <span className="truncate text-[11px]" style={{ color: 'var(--m-muted)' }}>{label}</span>
+  return <span className="truncate text-[11px] text-muted-foreground">{label}</span>
 }
