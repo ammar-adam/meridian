@@ -2,10 +2,10 @@ export default function WorkspacePreview({ fullBleed = false }) {
   const frame = (
     <div className="m-product-frame">
       <div className="m-product-frame-chrome">
-        <div className="flex gap-1.5">
-          <span className="h-2 w-2 rounded-full" style={{ background: 'var(--m-border-strong)' }} />
-          <span className="h-2 w-2 rounded-full" style={{ background: 'var(--m-border-strong)' }} />
-          <span className="h-2 w-2 rounded-full" style={{ background: 'var(--m-border-strong)' }} />
+        <div className="flex gap-1.5" aria-hidden>
+          <span className="h-2 w-2 rounded-full" style={{ background: 'rgba(15, 23, 42, 0.18)' }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: 'rgba(15, 23, 42, 0.14)' }} />
+          <span className="h-2 w-2 rounded-full" style={{ background: 'rgba(15, 23, 42, 0.10)' }} />
         </div>
         <span className="font-mono text-[11px]" style={{ color: 'var(--m-muted)' }}>
           meridian.app/flow · Meridian Ventures
