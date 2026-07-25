@@ -9,6 +9,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 :root {
+  /* ── Meridian tokens ── */
   --m-bg: #f4f5f7;
   --m-bg-subtle: #e8eaee;
   --m-surface: #ffffff;
@@ -40,7 +41,6 @@
   --m-sidebar-panel: rgba(255, 255, 255, 0.04);
 
   --m-ok: #1f4d3d;
-  /* Soft rust — never amber/yellow on the light canvas */
   --m-warn: #8b3a2a;
   --m-warn-soft: rgba(139, 58, 42, 0.08);
   --m-warn-line: rgba(139, 58, 42, 0.22);
@@ -61,6 +61,28 @@
   --m-font: var(--font-sans), 'IBM Plex Sans', system-ui, sans-serif;
   --m-serif: var(--font-serif), 'Instrument Serif', Georgia, serif;
   --m-mono: var(--font-mono), 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* ── shadcn tokens → Meridian institutional (stone + pine) ── */
+  --background: 220 14% 96%;
+  --foreground: 222 47% 8%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 8%;
+  --primary: 158 45% 18%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 94%;
+  --secondary-foreground: 222 30% 20%;
+  --muted: 220 14% 94%;
+  --muted-foreground: 215 14% 40%;
+  --accent: 158 30% 94%;
+  --accent-foreground: 158 45% 18%;
+  --destructive: 4 72% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 13% 88%;
+  --input: 220 13% 88%;
+  --ring: 158 45% 18%;
+  --radius: 0.5rem;
 }
 
 html {

@@ -3,9 +3,18 @@
 import { useMemo, useState } from 'react'
 import { buildFlowDigest, digestMailto } from '@/lib/flow-digest'
 import { computeFlowFeedStats } from '@/lib/flow-feed-stats'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 /**
- * Monday digest — compact header control, or expanded card when needed.
+ * Monday digest — compact header control via shadcn dropdown.
  */
 export default function FlowDigestCard({
   fundName,
@@ -15,7 +24,6 @@ export default function FlowDigestCard({
   compact = false,
 }) {
   const [copied, setCopied] = useState(false)
-  const [open, setOpen] = useState(false)
 
   const digest = useMemo(
     () => buildFlowDigest({ fundName, thesis, companies: companies || [] }),
@@ -39,62 +47,44 @@ export default function FlowDigestCard({
 
   if (!companies?.length) return null
 
+  const count = digest.stats.newCount || digest.stats.freshCount || feedStats?.total || 0
+
   if (compact) {
     return (
-      <div className="relative">
-        <button type="button" onClick={() => setOpen(v => !v)} className="m-btn-secondary m-btn-sm">
-          Digest
-        </button>
-        {open && (
-          <div
-            className="absolute right-0 top-full z-20 mt-2 w-64 rounded-md border p-3 shadow-lg"
-            style={{
-              borderColor: 'var(--m-border)',
-              background: 'var(--m-surface)',
-              boxShadow: 'var(--m-shadow-lg)',
-            }}
-          >
-            <p className="text-[13px] font-medium" style={{ color: 'var(--m-text)' }}>
-              {digest.stats.newCount || digest.stats.freshCount || feedStats?.total || 0} to review
-            </p>
-            <p className="mt-1 text-[12px]" style={{ color: 'var(--m-muted)' }}>
-              Copy or email a Monday digest for {fundName}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={copyDigest} className="m-btn-primary m-btn-sm">
-                {copied ? 'Copied' : 'Copy'}
-              </button>
-              <a href={digestMailto(digest)} className="m-btn-ghost m-btn-sm">
-                Email
-              </a>
-            </div>
-          </div>
-        )}
-      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size="sm" variant="outline">Digest</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel className="font-normal">
+            <div className="text-sm font-medium text-foreground">{count} to review</div>
+            <div className="text-xs text-muted-foreground">Monday digest for {fundName}</div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={copyDigest}>
+            {copied ? 'Copied' : 'Copy digest'}
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href={digestMailto(digest)}>Email digest</a>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     )
   }
 
   return (
-    <div
-      className="mb-6 overflow-hidden border px-5 py-4"
-      style={{
-        borderColor: 'var(--m-border)',
-        background: 'var(--m-surface)',
-        borderRadius: 'var(--m-radius)',
-        boxShadow: 'var(--m-shadow-xs)',
-      }}
-    >
-      <p className="m-kicker mb-1">Monday digest</p>
-      <h3 className="text-[16px] font-semibold tracking-tight" style={{ color: 'var(--m-text)' }}>
-        {digest.stats.newCount || digest.stats.freshCount} companies for {fundName}
+    <div className="mb-6 rounded-lg border bg-card px-5 py-4 shadow-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Monday digest</p>
+      <h3 className="mt-1 text-base font-semibold tracking-tight">
+        {count} companies for {fundName}
       </h3>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={copyDigest} className="m-btn-primary m-btn-sm">
+        <Button size="sm" onClick={copyDigest}>
           {copied ? 'Copied' : 'Copy digest'}
-        </button>
-        <a href={digestMailto(digest)} className="m-btn-secondary m-btn-sm">
-          Email digest
-        </a>
+        </Button>
+        <Button size="sm" variant="outline" asChild>
+          <a href={digestMailto(digest)}>Email digest</a>
+        </Button>
       </div>
     </div>
   )

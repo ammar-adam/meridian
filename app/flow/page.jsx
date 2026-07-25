@@ -28,6 +28,8 @@ import {
 import FlowDigestCard from '@/components/flow-digest-card'
 import { FLOW_SOURCE_FILTERS, filterBySourceType } from '@/lib/source-type'
 import { computeFlowFeedStats } from '@/lib/flow-feed-stats'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 function FlowContent() {
   const router = useRouter()
@@ -233,18 +235,18 @@ function FlowContent() {
       actions={(
         <div className="flex flex-wrap items-center gap-2">
           {!watch ? (
-            <button type="button" onClick={handleWatch} className="m-btn-primary m-btn-sm">
+            <Button size="sm" onClick={handleWatch}>
               {watching ? 'Watching…' : 'Watch mandate'}
-            </button>
+            </Button>
           ) : (
-            <button type="button" onClick={loadFlow} disabled={loading} className="m-btn-ghost m-btn-sm">
+            <Button size="sm" variant="ghost" onClick={loadFlow} disabled={loading}>
               Refresh
-            </button>
+            </Button>
           )}
           {summary.newCount > 0 && (
-            <button type="button" onClick={handleMarkSeen} className="m-btn-ghost m-btn-sm">
+            <Button size="sm" variant="ghost" onClick={handleMarkSeen}>
               Mark seen
-            </button>
+            </Button>
           )}
           {feedRows.length > 0 && (
             <FlowDigestCard
@@ -260,58 +262,54 @@ function FlowContent() {
     >
       <WorkspacePage width="wide" className="!max-w-none">
         {flowMeta?.coverageBanner && (
-          <div className="m-alert-warn mb-4">
-            <p className="text-[13px] font-semibold">{flowMeta.coverageBanner.title}</p>
-            <p className="mt-1 text-[13px] leading-relaxed opacity-90">{flowMeta.coverageBanner.detail}</p>
+          <div className="mb-4 rounded-md border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            <p className="font-medium">{flowMeta.coverageBanner.title}</p>
+            <p className="mt-1 opacity-90">{flowMeta.coverageBanner.detail}</p>
           </div>
         )}
 
         {companies?.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center gap-4 border-b pb-3" style={{ borderColor: 'var(--m-border)' }}>
-            <div className="flex flex-wrap items-center gap-1">
-              {FLOW_SOURCE_FILTERS.map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setSourceFilter(f.id)}
-                  className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition ${
-                    sourceFilter === f.id
-                      ? 'text-[color:var(--m-text)]'
-                      : 'text-[color:var(--m-muted)] hover:text-[color:var(--m-text)]'
-                  }`}
-                  style={sourceFilter === f.id ? { background: 'var(--m-surface)', boxShadow: 'inset 0 0 0 1px var(--m-border-strong)' } : undefined}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-            <button
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <Tabs value={sourceFilter} onValueChange={setSourceFilter}>
+              <TabsList>
+                {FLOW_SOURCE_FILTERS.map(f => (
+                  <TabsTrigger key={f.id} value={f.id}>
+                    {f.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <Button
               type="button"
+              size="sm"
+              variant={briefableOnly ? 'secondary' : 'ghost'}
               onClick={() => setBriefableOnly(v => !v)}
-              className="text-[13px] font-medium"
-              style={{ color: briefableOnly ? 'var(--m-accent)' : 'var(--m-muted)' }}
               title="Hide founder-only rows that need a domain before Brief"
             >
               Brief-ready ({briefReadyCount})
-            </button>
+            </Button>
           </div>
         )}
 
-        {error && <p className="m-alert-error mb-4">{error}</p>}
+        {error && (
+          <div className="mb-4 rounded-md border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
 
         {loading && !companies && (
-          <div className="m-loader">
-            <div className="m-loader-bar"><div /></div>
-            <p className="text-[13px] font-medium">Loading deal flow</p>
+          <div className="flex flex-col items-center justify-center py-24 text-sm text-muted-foreground">
+            <div className="m-loader-bar mb-4"><div /></div>
+            Loading deal flow
           </div>
         )}
 
         {summary.newCount > 0 && (
           <div className="mb-6">
-            <div className="mb-2 text-[13px] font-medium" style={{ color: 'var(--m-muted)' }}>
+            <div className="mb-2 text-sm font-medium text-muted-foreground">
               {summary.newCount} new since last visit
             </div>
-            <div className="overflow-hidden m-magic-table" style={{ background: 'var(--m-surface)', border: '1px solid var(--m-border)', borderRadius: 'var(--m-radius)' }}>
+            <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
               <SourceTable
                 companies={newRows}
                 onGenerateMemo={briefCompany}
@@ -327,7 +325,7 @@ function FlowContent() {
         )}
 
         {feedRows.length > 0 && (
-          <div className="overflow-hidden m-magic-table" style={{ background: 'var(--m-surface)', border: '1px solid var(--m-border)', borderRadius: 'var(--m-radius)' }}>
+          <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
             <SourceTable
               companies={feedRows}
               onGenerateMemo={briefCompany}

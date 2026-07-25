@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { MoreHorizontal } from 'lucide-react'
 import { getFundProfile } from '@/lib/fund-profile'
 import { filterCompaniesNeedingBrief } from '@/lib/memo-library'
 import { estimateBatchCost } from '@/lib/cost-estimate'
@@ -9,13 +10,45 @@ import CoverageProof from '@/components/coverage-proof'
 import SourceTypeBadge from '@/components/source-type-badge'
 import { copyCompanyForCrm, downloadFlowCsv } from '@/lib/crm-export'
 import { canAutogenBrief, isFlowReady } from '@/lib/flow-quality'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 function FitBadge({ score, reasons }) {
-  const cls = score >= 80 ? 'm-badge-high' : score >= 60 ? 'm-badge-mid' : 'm-badge-low'
   const title = Array.isArray(reasons) && reasons.length
     ? reasons.join(' · ')
     : score != null ? `Fit ${score}` : ''
-  return <span className={cls} title={title}>{score ?? '—'}</span>
+  if (score == null) {
+    return <span className="text-muted-foreground">—</span>
+  }
+  const strong = score >= 80
+  return (
+    <Badge
+      variant="outline"
+      title={title}
+      className={
+        strong
+          ? 'border-primary/30 bg-primary/5 font-mono tabular-nums text-primary'
+          : 'font-mono tabular-nums text-muted-foreground'
+      }
+    >
+      {score}
+    </Badge>
+  )
 }
 
 function confirmBatchBrief(companies) {
@@ -52,7 +85,6 @@ export default function SourceTable({
   const [selected, setSelected] = useState(new Set())
   const [powerBatch, setPowerBatch] = useState(isPowerBatchEnabled())
   const [copiedCrm, setCopiedCrm] = useState(null)
-  const [menuFor, setMenuFor] = useState(null)
 
   function toggle(name) {
     setSelected(prev => {
@@ -92,7 +124,7 @@ export default function SourceTable({
         ? 'Search returned no companies — try a broader thesis.'
         : 'No companies match filters.'
     return (
-      <div className="flex h-40 items-center justify-center px-6 text-center text-[13px]" style={{ color: 'var(--m-muted)' }}>
+      <div className="flex h-40 items-center justify-center px-6 text-center text-sm text-muted-foreground">
         {message}
         {demotedCount > 0 && emptyReason !== 'all_demoted' && ` · ${demotedCount} hidden`}
       </div>
@@ -102,190 +134,183 @@ export default function SourceTable({
   return (
     <div>
       {(showExport || onBatchBrief) && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-b px-4 py-2.5" style={{ borderColor: 'var(--m-border)' }}>
+        <div className="flex flex-wrap items-center justify-end gap-2 border-b px-3 py-2">
           {onBatchBrief && (
-            <button type="button" onClick={togglePowerBatch} className="m-btn-ghost m-btn-sm">
+            <Button type="button" variant="ghost" size="sm" onClick={togglePowerBatch}>
               {powerBatch ? 'Hide batch' : 'Batch'}
-            </button>
+            </Button>
           )}
           {powerBatch && onBatchBrief && (
             <>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => handleBatch(selectedCompanies)}
                 disabled={batchRunning || selectedCompanies.length === 0}
-                className="m-btn-secondary m-btn-sm"
               >
                 Brief selected ({selectedCompanies.length})
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => handleBatch(companies.slice(0, 3))}
                 disabled={batchRunning}
-                className="m-btn-ghost m-btn-sm"
               >
                 Top 3
-              </button>
+              </Button>
             </>
           )}
           {showExport && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => downloadFlowCsv(companies)}
-              className="m-btn-ghost m-btn-sm"
-              title="Export Affinity-ready CSV"
             >
               Export CSV
-            </button>
+            </Button>
           )}
         </div>
       )}
 
-      <div className="m-table-wrap !rounded-none !border-0">
-        <table className="m-table">
-          <thead>
-            <tr>
-              {powerBatch && (
-                <th className="w-10">
-                  <input type="checkbox" checked={selected.size === companies.length} onChange={toggleAll} className="rounded" />
-                </th>
-              )}
-              <th>Company</th>
-              <th className="w-20">Fit</th>
-              <th className="w-28">Stage</th>
-              <th className="w-28">Geo</th>
-              <th className="w-36">Source</th>
-              <th className="w-28">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {companies.map((c, i) => {
-              const briefable = canAutogenBrief(c)
-              const flowReady = isFlowReady(c)
-              const domain = (c.domain || c.url || '').replace(/^https?:\/\//, '').split('/')[0]
-              const isNew = c?.isNew || c?.flowBadge === 'new'
-              return (
-                <tr key={`${c.name}-${i}`} className="group">
-                  {powerBatch && (
-                    <td>
-                      <input type="checkbox" checked={selected.has(c.name)} onChange={() => toggle(c.name)} className="rounded" />
-                    </td>
-                  )}
-                  <td>
-                    <div className="flex items-baseline gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onGenerateMemo(c)}
-                        disabled={!flowReady}
-                        className="text-left text-[14px] font-medium hover:underline disabled:opacity-50"
-                        title={briefable ? domain || 'Brief' : flowReady ? 'Add a domain to brief' : 'No domain or founder'}
-                      >
-                        {c.name}
-                      </button>
-                      {isNew && (
-                        <span className="text-[11px] font-medium" style={{ color: 'var(--m-accent)' }}>New</span>
-                      )}
-                    </div>
-                    {domain && (
-                      <div className="mt-0.5 font-mono text-[11px]" style={{ color: 'var(--m-muted-2)' }}>
-                        {domain}
-                      </div>
-                    )}
-                    {!compact && c.description && (
-                      <div className="mt-1 max-w-md text-[12px] leading-snug" style={{ color: 'var(--m-muted)' }}>
-                        {c.description}
-                      </div>
-                    )}
-                    {(c.personName || c.provenance) && (
-                      <div className="mt-1 text-[11px]" style={{ color: 'var(--m-muted-2)' }}>
-                        {[c.personName, c.provenance].filter(Boolean).join(' · ')}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <FitBadge score={c.fitScore} reasons={c.matchReasons} />
-                  </td>
-                  <td className="text-[13px]" style={{ color: 'var(--m-muted)' }}>{c.stage || '—'}</td>
-                  <td className="text-[13px]" style={{ color: 'var(--m-muted)' }}>{c.geography || '—'}</td>
-                  <td>
-                    <SourceTypeBadge
-                      source={c.source}
-                      unverified={c.unverified}
-                      sourceConfidence={c.sourceConfidence}
-                      compact
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            {powerBatch && (
+              <TableHead className="w-10">
+                <input
+                  type="checkbox"
+                  checked={selected.size === companies.length}
+                  onChange={toggleAll}
+                  className="rounded border-input"
+                />
+              </TableHead>
+            )}
+            <TableHead className="min-w-[220px]">Company</TableHead>
+            <TableHead className="w-20">Fit</TableHead>
+            <TableHead className="w-28">Stage</TableHead>
+            <TableHead className="w-32">Geo</TableHead>
+            <TableHead className="w-36">Source</TableHead>
+            <TableHead className="w-28 text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {companies.map((c, i) => {
+            const briefable = canAutogenBrief(c)
+            const flowReady = isFlowReady(c)
+            const domain = (c.domain || c.url || '').replace(/^https?:\/\//, '').split('/')[0]
+            const isNew = c?.isNew || c?.flowBadge === 'new'
+            return (
+              <TableRow key={`${c.name}-${i}`}>
+                {powerBatch && (
+                  <TableCell>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(c.name)}
+                      onChange={() => toggle(c.name)}
+                      className="rounded border-input"
                     />
-                    {c.coverage?.status === 'community_first' || c.ledger?.verification?.status === 'verified_miss' ? (
-                      <div className="mt-1">
-                        <CoverageProof coverage={c.coverage} ledger={c.ledger} compact />
-                      </div>
-                    ) : null}
-                  </td>
-                  <td>
-                    <div className="relative flex items-center gap-1">
-                      <button
-                        onClick={() => onGenerateMemo(c)}
-                        disabled={!flowReady}
-                        className="m-btn-primary m-btn-sm"
-                        title={briefable ? 'Generate brief' : flowReady ? 'Add domain on Brief page' : 'Needs domain or founder'}
-                      >
-                        {briefable ? 'Brief' : flowReady ? 'Add domain' : '—'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setMenuFor(menuFor === c.name ? null : c.name)}
-                        className="m-btn-ghost m-btn-sm px-2"
-                        aria-label="More actions"
-                      >
-                        ···
-                      </button>
-                      {menuFor === c.name && (
-                        <div
-                          className="absolute right-0 top-full z-20 mt-1 min-w-[140px] rounded-md border py-1"
-                          style={{
-                            borderColor: 'var(--m-border)',
-                            background: 'var(--m-surface)',
-                            boxShadow: 'var(--m-shadow)',
+                  </TableCell>
+                )}
+                <TableCell>
+                  <div className="flex items-baseline gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onGenerateMemo(c)}
+                      disabled={!flowReady}
+                      className="text-left text-sm font-medium text-foreground hover:underline disabled:opacity-50"
+                      title={briefable ? domain || 'Brief' : flowReady ? 'Add a domain to brief' : 'No domain or founder'}
+                    >
+                      {c.name}
+                    </button>
+                    {isNew && (
+                      <Badge variant="outline" className="border-primary/30 px-1.5 py-0 text-[10px] text-primary">
+                        New
+                      </Badge>
+                    )}
+                  </div>
+                  {domain && (
+                    <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">{domain}</div>
+                  )}
+                  {!compact && c.description && (
+                    <div className="mt-1 max-w-md text-xs leading-snug text-muted-foreground">
+                      {c.description}
+                    </div>
+                  )}
+                  {(c.personName || c.provenance) && (
+                    <div className="mt-1 text-[11px] text-muted-foreground">
+                      {[c.personName, c.provenance].filter(Boolean).join(' · ')}
+                    </div>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <FitBadge score={c.fitScore} reasons={c.matchReasons} />
+                </TableCell>
+                <TableCell className="text-muted-foreground">{c.stage || '—'}</TableCell>
+                <TableCell className="text-muted-foreground">{c.geography || '—'}</TableCell>
+                <TableCell>
+                  <SourceTypeBadge
+                    source={c.source}
+                    unverified={c.unverified}
+                    sourceConfidence={c.sourceConfidence}
+                    compact
+                  />
+                  {(c.coverage?.status === 'community_first' || c.ledger?.verification?.status === 'verified_miss') && (
+                    <div className="mt-1">
+                      <CoverageProof coverage={c.coverage} ledger={c.ledger} compact />
+                    </div>
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="inline-flex items-center justify-end gap-1">
+                    <Button
+                      size="sm"
+                      disabled={!flowReady}
+                      onClick={() => onGenerateMemo(c)}
+                      title={briefable ? 'Generate brief' : flowReady ? 'Add domain on Brief page' : 'Needs domain or founder'}
+                    >
+                      {briefable ? 'Brief' : flowReady ? 'Add domain' : '—'}
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="More actions">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={async () => {
+                            try {
+                              await copyCompanyForCrm(c)
+                              setCopiedCrm(c.name)
+                              setTimeout(() => setCopiedCrm(null), 1500)
+                            } catch { /* clipboard blocked */ }
                           }}
                         >
-                          <button
-                            type="button"
-                            className="block w-full px-3 py-1.5 text-left text-[12px] hover:bg-[color:var(--m-surface-2)]"
-                            onClick={async () => {
-                              try {
-                                await copyCompanyForCrm(c)
-                                setCopiedCrm(c.name)
-                                setTimeout(() => setCopiedCrm(null), 1500)
-                              } catch { /* clipboard blocked */ }
-                              setMenuFor(null)
-                            }}
-                          >
-                            {copiedCrm === c.name ? 'Copied' : 'Copy for CRM'}
-                          </button>
-                          {onDemote && (
-                            <button
-                              type="button"
-                              className="block w-full px-3 py-1.5 text-left text-[12px] hover:bg-[color:var(--m-surface-2)]"
-                              onClick={() => {
-                                onDemote(c)
-                                setMenuFor(null)
-                              }}
-                            >
-                              Hide
-                            </button>
-                          )}
-                          {onCompanyUpdate && (
-                            <span className="sr-only">{fundName} {thesis}</span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+                          {copiedCrm === c.name ? 'Copied' : 'Copy for CRM'}
+                        </DropdownMenuItem>
+                        {onDemote && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => onDemote(c)}>
+                              Hide from feed
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {onCompanyUpdate && (
+                          <span className="sr-only">{fundName} {thesis}</span>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
     </div>
   )
 }
