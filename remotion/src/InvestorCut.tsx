@@ -13,6 +13,7 @@ import {
   FLOW_ROWS,
   JOBS,
   MANDATE,
+  MEMO_SECTIONS,
   URL,
   sentences,
 } from "./investor-copy";
@@ -20,8 +21,8 @@ import {
 export const INVESTOR_FPS = 30;
 export const INVESTOR_WIDTH = 1920;
 export const INVESTOR_HEIGHT = 1080;
-/** ~40 seconds */
-export const INVESTOR_DURATION = INVESTOR_FPS * 40;
+/** 45 seconds — denser cut with memo + thesis + graph */
+export const INVESTOR_DURATION = INVESTOR_FPS * 45;
 
 function clamp01(n: number) {
   return Math.max(0, Math.min(1, n));
@@ -31,15 +32,15 @@ function rise(frame: number, fps: number, delay = 0) {
   const t = spring({
     frame: frame - delay,
     fps,
-    config: { damping: 200, stiffness: 140, mass: 0.75 },
+    config: { damping: 180, stiffness: 160, mass: 0.7 },
   });
   return {
     opacity: interpolate(t, [0, 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-    transform: `translateY(${interpolate(t, [0, 1], [14, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`,
+    transform: `translateY(${interpolate(t, [0, 1], [12, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`,
   };
 }
 
-function typed(text: string, frame: number, start: number, charsPerFrame = 0.55) {
+function typed(text: string, frame: number, start: number, charsPerFrame = 0.9) {
   const n = Math.floor(Math.max(0, frame - start) * charsPerFrame);
   return text.slice(0, Math.min(text.length, n));
 }
@@ -51,20 +52,21 @@ function Caption({ text, frame, fps, delay = 0 }: { text: string; frame: number;
       style={{
         ...style,
         position: "absolute",
-        left: 56,
-        right: 56,
-        bottom: 48,
+        left: 48,
+        right: 48,
+        bottom: 36,
         fontFamily: fontSans,
-        fontSize: 22,
-        fontWeight: 500,
-        lineHeight: 1.45,
+        fontSize: 30,
+        fontWeight: 600,
+        lineHeight: 1.4,
         color: brand.text,
-        background: "rgba(255,255,255,0.94)",
+        background: "rgba(255,255,255,0.96)",
         border: `1px solid ${brand.border}`,
-        borderRadius: 10,
-        padding: "16px 22px",
-        boxShadow: "0 12px 32px rgba(15,23,42,0.08)",
-        maxWidth: 1100,
+        borderRadius: 12,
+        padding: "20px 28px",
+        boxShadow: "0 16px 40px rgba(15,23,42,0.12)",
+        maxWidth: 1280,
+        zIndex: 40,
       }}
     >
       {text}
@@ -83,8 +85,8 @@ function Cursor({
   clickAt?: number;
   frame: number;
 }) {
-  const clicking = clickAt != null && frame >= clickAt && frame < clickAt + 6;
-  const scale = clicking ? 0.86 : 1;
+  const clicking = clickAt != null && frame >= clickAt && frame < clickAt + 5;
+  const scale = clicking ? 0.85 : 1;
   return (
     <div
       style={{
@@ -147,38 +149,39 @@ function AppShell({
 }) {
   const nav = [
     { id: "flow", label: "Deal Flow" },
-    { id: "discover", label: "Discover" },
     { id: "brief", label: "Brief" },
     { id: "library", label: "Library" },
+    { id: "thesis", label: "Thesis" },
     { id: "coverage", label: "Coverage" },
   ];
   return (
     <div
       style={{
-        width: 1480,
-        height: 820,
+        width: 1520,
+        height: 800,
         borderRadius: 14,
         overflow: "hidden",
         border: `1px solid ${brand.border}`,
         boxShadow: "0 28px 56px rgba(15,23,42,0.14)",
         display: "flex",
         background: brand.bg,
+        marginBottom: 72,
       }}
     >
       <div
         style={{
-          width: 220,
+          width: 210,
           background: brand.sidebar,
           color: brand.sidebarText,
-          padding: "18px 14px",
+          padding: "16px 12px",
           display: "flex",
           flexDirection: "column",
-          gap: 14,
+          gap: 12,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 6px" }}>
-          <LogoMark size={26} />
-          <span style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 15, color: "#fff" }}>Meridian</span>
+          <LogoMark size={24} />
+          <span style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 14, color: "#fff" }}>Meridian</span>
         </div>
         <div
           style={{
@@ -203,7 +206,7 @@ function AppShell({
               <div
                 key={item.id}
                 style={{
-                  height: 34,
+                  height: 32,
                   borderRadius: 6,
                   padding: "0 10px",
                   display: "flex",
@@ -224,12 +227,12 @@ function AppShell({
       <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
         <div
           style={{
-            height: 52,
+            height: 48,
             borderBottom: `1px solid ${brand.border}`,
             background: brand.bg,
             display: "flex",
             alignItems: "center",
-            padding: "0 22px",
+            padding: "0 20px",
             gap: 10,
           }}
         >
@@ -273,13 +276,102 @@ function Grain() {
   );
 }
 
-/** 0–90 · Open */
+/** Mini animated network graph */
+function NetworkGraph({ frame, width = 520, height = 280 }: { frame: number; width?: number; height?: number }) {
+  const nodes = [
+    { id: "c1", x: 120, y: 140, label: "Canopy", kind: "co" },
+    { id: "c2", x: 280, y: 80, label: "Gasner", kind: "co" },
+    { id: "c3", x: 400, y: 160, label: "Appfi", kind: "co" },
+    { id: "p1", x: 80, y: 60, label: "Afraz", kind: "person" },
+    { id: "p2", x: 200, y: 220, label: "Leon", kind: "person" },
+    { id: "s1", x: 340, y: 230, label: "Velocity", kind: "source" },
+    { id: "s2", x: 460, y: 70, label: "Grant", kind: "source" },
+  ];
+  const edges: [number, number][] = [
+    [0, 3], [0, 4], [0, 5], [1, 5], [2, 6], [1, 2], [3, 4],
+  ];
+  const appear = (i: number) => clamp01((frame - i * 6) / 12);
+
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+      {edges.map(([a, b], i) => {
+        const na = nodes[a];
+        const nb = nodes[b];
+        const o = Math.min(appear(a), appear(b));
+        return (
+          <line
+            key={i}
+            x1={na.x}
+            y1={na.y}
+            x2={nb.x}
+            y2={nb.y}
+            stroke={`rgba(26,69,55,${0.25 * o})`}
+            strokeWidth={2}
+          />
+        );
+      })}
+      {nodes.map((n, i) => {
+        const o = appear(i);
+        const pulse = 1 + 0.04 * Math.sin((frame + i * 7) / 8);
+        const fill = n.kind === "co" ? brand.accent : n.kind === "person" ? "#3f4a5a" : "#8b93a7";
+        return (
+          <g key={n.id} opacity={o} transform={`translate(${n.x},${n.y}) scale(${pulse})`}>
+            <circle r={n.kind === "co" ? 16 : 12} fill={fill} />
+            <text
+              y={32}
+              textAnchor="middle"
+              fill={brand.text}
+              style={{ fontFamily: fontSans, fontSize: 12, fontWeight: 500 }}
+            >
+              {n.label}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Growth bars / coverage chart */
+function GrowthChart({ frame }: { frame: number }) {
+  const bars = [
+    { label: "Incubators", target: 86 },
+    { label: "Grants", target: 62 },
+    { label: "Campus", target: 74 },
+    { label: "Registry", target: 48 },
+  ];
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", gap: 18, height: 160 }}>
+      {bars.map((b, i) => {
+        const h = interpolate(frame, [8 + i * 6, 40 + i * 6], [0, b.target], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        });
+        return (
+          <div key={b.label} style={{ width: 72, textAlign: "center" }}>
+            <div
+              style={{
+                height: h,
+                background: brand.accent,
+                borderRadius: "6px 6px 2px 2px",
+                opacity: 0.85,
+              }}
+            />
+            <div style={{ fontFamily: fontSans, fontSize: 11, color: brand.muted2, marginTop: 8 }}>{b.label}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function SceneOpen({ frame, fps }: { frame: number; fps: number }) {
-  const a = rise(frame, fps, 4);
-  const b = rise(frame, fps, 14);
+  const a = rise(frame, fps, 2);
+  const b = rise(frame, fps, 8);
+  const scale = interpolate(frame, [0, 50], [0.98, 1], { extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
-      <div style={{ ...a, display: "flex", alignItems: "center", gap: 18, marginBottom: 28 }}>
+      <div style={{ ...a, transform: `${a.transform} scale(${scale})`, display: "flex", alignItems: "center", gap: 18, marginBottom: 24 }}>
         <LogoMark size={56} />
         <div style={{ fontFamily: fontSerif, fontSize: 84, color: brand.text, letterSpacing: "-0.03em" }}>Meridian</div>
       </div>
@@ -287,9 +379,9 @@ function SceneOpen({ frame, fps }: { frame: number; fps: number }) {
         style={{
           ...b,
           fontFamily: fontSans,
-          fontSize: 26,
+          fontSize: 28,
           color: brand.muted,
-          maxWidth: 820,
+          maxWidth: 900,
           textAlign: "center",
           lineHeight: 1.45,
           padding: "0 40px",
@@ -301,151 +393,106 @@ function SceneOpen({ frame, fps }: { frame: number; fps: number }) {
   );
 }
 
-/** 90–240 · Claim firm */
 function SceneClaim({ frame, fps }: { frame: number; fps: number }) {
-  const firmText = typed(FIRM, frame, 18, 0.7);
-  const mandateText = typed(MANDATE, frame, 55, 0.75);
-  const showBtn = frame > 110;
-  const caretOn = Math.floor(frame / 8) % 2 === 0;
-  const cx = interpolate(frame, [0, 20, 50, 100, 125], [900, 780, 780, 780, 860], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const cy = interpolate(frame, [0, 20, 50, 100, 125], [700, 420, 500, 500, 610], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const firmText = typed(FIRM, frame, 8, 1.1);
+  const mandateText = typed(MANDATE, frame, 32, 1.2);
+  const showBtn = frame > 70;
+  const caretOn = Math.floor(frame / 6) % 2 === 0;
+  const cx = interpolate(frame, [0, 12, 35, 70, 85], [900, 780, 780, 780, 860], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const cy = interpolate(frame, [0, 12, 35, 70, 85], [640, 400, 480, 480, 580], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
       <div
         style={{
-          ...rise(frame, fps, 2),
+          ...rise(frame, fps, 1),
           width: 640,
           background: brand.surface,
           border: `1px solid ${brand.border}`,
           borderRadius: 12,
-          padding: "36px 40px",
+          padding: "32px 36px",
           boxShadow: "0 28px 56px rgba(15,23,42,0.12)",
+          marginBottom: 80,
         }}
       >
-        <div style={{ fontFamily: fontSans, fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: brand.accent, marginBottom: 10 }}>
+        <div style={{ fontFamily: fontSans, fontSize: 12, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: brand.accent, marginBottom: 8 }}>
           Venture fund
         </div>
-        <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 26, color: brand.text, marginBottom: 6 }}>Who&apos;s investing?</div>
-        <div style={{ fontFamily: fontSans, fontSize: 14, color: brand.muted, marginBottom: 22 }}>Name the firm and the mandate.</div>
+        <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 26, color: brand.text, marginBottom: 18 }}>Who&apos;s investing?</div>
         <div style={{ fontFamily: fontSans, fontSize: 11, color: brand.muted2, marginBottom: 6 }}>Firm</div>
-        <div
-          style={{
-            border: `1px solid ${brand.borderStrong}`,
-            borderRadius: 8,
-            padding: "12px 14px",
-            marginBottom: 14,
-            fontFamily: fontSans,
-            fontSize: 16,
-            fontWeight: 600,
-            color: brand.text,
-            minHeight: 46,
-          }}
-        >
+        <div style={{ border: `1px solid ${brand.borderStrong}`, borderRadius: 8, padding: "12px 14px", marginBottom: 12, fontFamily: fontSans, fontSize: 16, fontWeight: 600, minHeight: 44 }}>
           {firmText}
-          {frame < 55 && caretOn ? <span style={{ color: brand.accent }}>|</span> : null}
+          {frame < 32 && caretOn ? <span style={{ color: brand.accent }}>|</span> : null}
         </div>
         <div style={{ fontFamily: fontSans, fontSize: 11, color: brand.muted2, marginBottom: 6 }}>Mandate</div>
-        <div
-          style={{
-            border: `1px solid ${brand.border}`,
-            borderRadius: 8,
-            padding: "12px 14px",
-            marginBottom: 20,
-            fontFamily: fontSans,
-            fontSize: 14,
-            color: brand.muted,
-            background: brand.surface2,
-            minHeight: 48,
-          }}
-        >
+        <div style={{ border: `1px solid ${brand.border}`, borderRadius: 8, padding: "12px 14px", marginBottom: 18, fontFamily: fontSans, fontSize: 14, color: brand.muted, background: brand.surface2, minHeight: 46 }}>
           {mandateText}
-          {frame >= 55 && frame < 110 && caretOn ? <span style={{ color: brand.accent }}>|</span> : null}
+          {frame >= 32 && frame < 70 && caretOn ? <span style={{ color: brand.accent }}>|</span> : null}
         </div>
         <div
           style={{
-            opacity: showBtn ? 1 : 0.45,
+            opacity: showBtn ? 1 : 0.4,
             fontFamily: fontSans,
             fontWeight: 600,
             fontSize: 15,
             color: "#fff",
             background: brand.accent,
             borderRadius: 8,
-            padding: "13px 16px",
+            padding: "12px 16px",
             textAlign: "center",
-            transform: frame >= 125 && frame < 131 ? "scale(0.98)" : "scale(1)",
+            transform: frame >= 85 && frame < 90 ? "scale(0.97)" : "scale(1)",
           }}
         >
           Enter workspace
         </div>
       </div>
-      <Caption text={sentences.claim} frame={frame} fps={fps} delay={8} />
-      <Cursor x={cx} y={cy} frame={frame} clickAt={125} />
+      <Caption text={sentences.claim} frame={frame} fps={fps} delay={4} />
+      <Cursor x={cx} y={cy} frame={frame} clickAt={85} />
     </AbsoluteFill>
   );
 }
 
-/** 240–450 · Coverage + agent jobs */
 function SceneCoverage({ frame, fps }: { frame: number; fps: number }) {
   const chips = ["Incubator cohort", "Grant", "Campus scout", "Registry"];
-  const jobIndex = Math.min(JOBS.length - 1, Math.floor(frame / 28));
+  const jobIndex = Math.min(JOBS.length - 1, Math.floor(frame / 16));
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
       <AppShell active="coverage" title="Coverage" subtitle="Multi-source graph">
-        <div style={{ padding: 28 }}>
-          <div style={{ display: "flex", gap: 8, marginBottom: 22, flexWrap: "wrap" }}>
-            {chips.map((chip, i) => {
-              const on = frame > 12 + i * 10;
-              return (
-                <div
-                  key={chip}
-                  style={{
-                    opacity: on ? 1 : 0,
-                    transform: `translateY(${on ? 0 : 8}px)`,
-                    fontFamily: fontSans,
-                    fontSize: 13,
-                    fontWeight: 500,
-                    color: brand.accent,
-                    background: brand.accentSoft,
-                    border: `1px solid ${brand.accentLine}`,
-                    borderRadius: 999,
-                    padding: "7px 14px",
-                  }}
-                >
-                  {chip}
-                </div>
-              );
-            })}
-          </div>
-          <div
-            style={{
-              ...rise(frame, fps, 8),
-              background: brand.surface,
-              border: `1px solid ${brand.border}`,
-              borderRadius: 10,
-              padding: "18px 20px",
-              width: 560,
-            }}
-          >
-            <div style={{ fontFamily: fontSans, fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: brand.muted2, marginBottom: 12 }}>
-              Coverage running
+        <div style={{ padding: 24, display: "flex", gap: 28 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+              {chips.map((chip, i) => {
+                const on = frame > 6 + i * 6;
+                return (
+                  <div
+                    key={chip}
+                    style={{
+                      opacity: on ? 1 : 0,
+                      transform: `translateY(${on ? 0 : 6}px)`,
+                      fontFamily: fontSans,
+                      fontSize: 13,
+                      fontWeight: 500,
+                      color: brand.accent,
+                      background: brand.accentSoft,
+                      border: `1px solid ${brand.accentLine}`,
+                      borderRadius: 999,
+                      padding: "6px 12px",
+                    }}
+                  >
+                    {chip}
+                  </div>
+                );
+              })}
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ ...rise(frame, fps, 4), background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, padding: "16px 18px" }}>
+              <div style={{ fontFamily: fontSans, fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: brand.muted2, marginBottom: 10 }}>
+                Coverage running
+              </div>
               {JOBS.map((job, i) => {
                 const done = i < jobIndex;
                 const active = i === jobIndex;
                 return (
-                  <div
-                    key={job}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      fontFamily: fontMono,
-                      fontSize: 13,
-                      color: done || active ? brand.text : brand.muted2,
-                    }}
-                  >
+                  <div key={job} style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: fontMono, fontSize: 13, color: done || active ? brand.text : brand.muted2, marginBottom: 7 }}>
                     <span style={{ color: done ? brand.accent : active ? brand.text : brand.muted2, width: 14 }}>
                       {done ? "✓" : active ? "…" : "·"}
                     </span>
@@ -455,55 +502,30 @@ function SceneCoverage({ frame, fps }: { frame: number; fps: number }) {
               })}
             </div>
           </div>
-          <div style={{ display: "flex", gap: 16, marginTop: 22 }}>
-            {[
-              { label: "Company records", value: 498 },
-              { label: "Index checked", value: 78 },
-              { label: "Sources registered", value: 187 },
-            ].map((stat, i) => {
-              const t = clamp01((frame - 40 - i * 8) / 40);
-              const value = Math.round(stat.value * t);
-              return (
-                <div
-                  key={stat.label}
-                  style={{
-                    ...rise(frame, fps, 20 + i * 4),
-                    background: brand.surface,
-                    border: `1px solid ${brand.border}`,
-                    borderRadius: 10,
-                    padding: "16px 18px",
-                    minWidth: 160,
-                  }}
-                >
-                  <div style={{ fontFamily: fontSans, fontSize: 12, color: brand.muted2 }}>{stat.label}</div>
-                  <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 28, color: brand.text, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>
-                    {value}
-                  </div>
-                </div>
-              );
-            })}
+          <div style={{ ...rise(frame, fps, 10), background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, padding: "18px 20px", width: 360 }}>
+            <div style={{ fontFamily: fontSans, fontSize: 13, fontWeight: 600, marginBottom: 12, color: brand.text }}>Source density</div>
+            <GrowthChart frame={frame} />
           </div>
         </div>
       </AppShell>
-      <Caption text={sentences.coverage} frame={frame} fps={fps} delay={6} />
+      <Caption text={sentences.coverage} frame={frame} fps={fps} delay={3} />
     </AbsoluteFill>
   );
 }
 
-/** 450–720 · Deal Flow */
 function SceneFlow({ frame, fps }: { frame: number; fps: number }) {
-  const filter = frame < 40 ? "all" : frame < 70 ? "community" : "all";
-  const hover = frame > 90;
-  const briefClick = frame >= 200 && frame < 206;
-  const scrollY = interpolate(frame, [50, 120], [0, -36], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const cx = interpolate(frame, [0, 30, 55, 90, 200], [980, 620, 780, 700, 1280], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const cy = interpolate(frame, [0, 30, 55, 90, 200], [220, 200, 200, 320, 330], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const filter = frame < 24 ? "all" : frame < 42 ? "community" : "all";
+  const hover = frame > 50;
+  const briefClick = frame >= 110 && frame < 116;
+  const scrollY = interpolate(frame, [30, 70], [0, -28], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const cx = interpolate(frame, [0, 18, 35, 55, 110], [980, 620, 780, 700, 1280], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const cy = interpolate(frame, [0, 18, 35, 55, 110], [200, 185, 185, 300, 310], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
       <AppShell active="flow" title="Deal Flow" subtitle={`${FIRM} · 12`}>
-        <div style={{ padding: "16px 22px 22px" }}>
-          <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+        <div style={{ padding: "14px 20px 20px" }}>
+          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
             {["All sources", "Community only"].map((label) => {
               const on =
                 (label.startsWith("All") && filter === "all") ||
@@ -528,19 +550,12 @@ function SceneFlow({ frame, fps }: { frame: number; fps: number }) {
             })}
             <div style={{ marginLeft: "auto", fontFamily: fontSans, fontSize: 12, color: brand.muted }}>Export CSV</div>
           </div>
-          <div
-            style={{
-              background: brand.surface,
-              border: `1px solid ${brand.border}`,
-              borderRadius: 10,
-              overflow: "hidden",
-            }}
-          >
+          <div style={{ background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, overflow: "hidden" }}>
             <div
               style={{
                 display: "grid",
                 gridTemplateColumns: "2.2fr 0.5fr 0.7fr 1fr 1.1fr 0.8fr",
-                padding: "10px 16px",
+                padding: "9px 14px",
                 borderBottom: `1px solid ${brand.border}`,
                 background: brand.surface2,
                 fontFamily: fontSans,
@@ -560,7 +575,7 @@ function SceneFlow({ frame, fps }: { frame: number; fps: number }) {
             </div>
             <div style={{ transform: `translateY(${scrollY}px)` }}>
               {FLOW_ROWS.map((row, i) => {
-                const appear = rise(frame, fps, 8 + i * 5);
+                const appear = rise(frame, fps, 4 + i * 3);
                 const isHover = hover && i === 0;
                 return (
                   <div
@@ -569,52 +584,27 @@ function SceneFlow({ frame, fps }: { frame: number; fps: number }) {
                       ...appear,
                       display: "grid",
                       gridTemplateColumns: "2.2fr 0.5fr 0.7fr 1fr 1.1fr 0.8fr",
-                      padding: "12px 16px",
+                      padding: "11px 14px",
                       borderBottom: `1px solid ${brand.border}`,
                       alignItems: "center",
                       background: isHover ? "#f8faf9" : brand.surface,
                       boxShadow: isHover ? `inset 3px 0 0 ${brand.accent}` : undefined,
                     }}
                   >
-                    <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                      <div
-                        style={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: 6,
-                          background: "#eef2f0",
-                          color: brand.accent,
-                          fontFamily: fontSans,
-                          fontWeight: 600,
-                          fontSize: 12,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          marginTop: 2,
-                        }}
-                      >
+                    <div style={{ display: "flex", gap: 10 }}>
+                      <div style={{ width: 26, height: 26, borderRadius: 6, background: "#eef2f0", color: brand.accent, fontFamily: fontSans, fontWeight: 600, fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         {row.name[0]}
                       </div>
                       <div>
-                        <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 14, color: brand.text }}>{row.name}</div>
+                        <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 14 }}>{row.name}</div>
                         <div style={{ fontFamily: fontMono, fontSize: 11, color: brand.muted2 }}>{row.domain}</div>
-                        <div style={{ fontFamily: fontSans, fontSize: 11, color: brand.muted2, marginTop: 2 }}>{row.meta}</div>
                       </div>
                     </div>
                     <div style={{ fontFamily: fontMono, fontSize: 13, color: brand.muted }}>{row.fit}</div>
                     <div style={{ fontFamily: fontSans, fontSize: 13, color: brand.muted }}>{row.stage}</div>
                     <div style={{ fontFamily: fontSans, fontSize: 13, color: brand.muted }}>{row.geo}</div>
                     <div>
-                      <span
-                        style={{
-                          fontFamily: fontSans,
-                          fontSize: 11,
-                          color: brand.muted,
-                          border: `1px solid ${brand.border}`,
-                          borderRadius: 4,
-                          padding: "2px 7px",
-                        }}
-                      >
+                      <span style={{ fontFamily: fontSans, fontSize: 11, color: brand.muted, border: `1px solid ${brand.border}`, borderRadius: 4, padding: "2px 7px" }}>
                         {row.source}
                       </span>
                     </div>
@@ -642,62 +632,50 @@ function SceneFlow({ frame, fps }: { frame: number; fps: number }) {
           </div>
         </div>
       </AppShell>
-      <Caption text={sentences.flow} frame={frame} fps={fps} delay={4} />
-      <Cursor x={cx} y={cy} frame={frame} clickAt={200} />
+      <Caption text={sentences.flow} frame={frame} fps={fps} delay={2} />
+      <Cursor x={cx} y={cy} frame={frame} clickAt={110} />
     </AbsoluteFill>
   );
 }
 
-/** 720–960 · Brief → memo */
-function SceneBrief({ frame, fps }: { frame: number; fps: number }) {
-  const urlText = typed(URL, frame, 10, 0.8);
-  const generating = frame > 55;
-  const done = frame > 130;
+/** Memo creation — the money shot */
+function SceneMemo({ frame, fps }: { frame: number; fps: number }) {
+  const phase = frame < 50 ? "url" : frame < 120 ? "pipeline" : "memo";
+  const urlText = typed(URL, frame, 6, 1.3);
+  const progress = interpolate(frame, [50, 115], [10, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const steps = [
-    { id: "scrape", label: "Scrape", at: 60 },
-    { id: "research", label: "Research", at: 85 },
-    { id: "generate", label: "Generate", at: 115 },
+    { label: "Scrape", at: 55 },
+    { label: "Research", at: 75 },
+    { label: "Generate", at: 95 },
   ];
-  const progress = interpolate(frame, [55, 130], [8, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const cx = interpolate(frame, [0, 20, 50], [860, 860, 860], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const cy = interpolate(frame, [0, 20, 50], [480, 420, 560], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const sectionsVisible = Math.min(
+    MEMO_SECTIONS.length,
+    Math.max(0, Math.floor((frame - 125) / 28)),
+  );
+  const cx = interpolate(frame, [0, 15, 40], [860, 860, 860], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const cy = interpolate(frame, [0, 15, 40], [430, 390, 520], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
-      <AppShell active={done ? "library" : "brief"} title={done ? "Brief" : "Brief"} subtitle="Company → fund-native memo">
-        <div style={{ padding: 28, display: "flex", justifyContent: "center" }}>
-          {!done ? (
+      <AppShell active="brief" title="Brief" subtitle="Building a forwardable memo">
+        <div style={{ padding: 20, display: "flex", justifyContent: "center", gap: 20 }}>
+          {phase !== "memo" && (
             <div
               style={{
-                ...rise(frame, fps, 2),
-                width: 520,
+                ...rise(frame, fps, 1),
+                width: 480,
                 background: brand.surface,
                 border: `1px solid ${brand.border}`,
                 borderRadius: 12,
-                padding: "24px 26px",
-                boxShadow: "0 12px 28px rgba(15,23,42,0.06)",
+                padding: "22px 24px",
               }}
             >
-              <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 15, color: brand.text, marginBottom: 4 }}>Company URL</div>
-              <div style={{ fontFamily: fontSans, fontSize: 12, color: brand.muted, marginBottom: 14 }}>
-                Paste a domain — Meridian builds a fund-native brief against your mandate.
-              </div>
-              <div
-                style={{
-                  border: `1px solid ${brand.borderStrong}`,
-                  borderRadius: 8,
-                  padding: "11px 12px",
-                  fontFamily: fontMono,
-                  fontSize: 14,
-                  color: brand.text,
-                  marginBottom: 14,
-                  minHeight: 42,
-                }}
-              >
+              <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 15, marginBottom: 10 }}>Company URL</div>
+              <div style={{ border: `1px solid ${brand.borderStrong}`, borderRadius: 8, padding: "11px 12px", fontFamily: fontMono, fontSize: 14, marginBottom: 14, minHeight: 42 }}>
                 {urlText}
-                {frame < 45 && Math.floor(frame / 8) % 2 === 0 ? <span style={{ color: brand.accent }}>|</span> : null}
+                {frame < 40 && Math.floor(frame / 6) % 2 === 0 ? <span style={{ color: brand.accent }}>|</span> : null}
               </div>
-              {!generating ? (
+              {phase === "url" ? (
                 <div
                   style={{
                     fontFamily: fontSans,
@@ -708,8 +686,8 @@ function SceneBrief({ frame, fps }: { frame: number; fps: number }) {
                     borderRadius: 8,
                     padding: "12px 14px",
                     textAlign: "center",
-                    opacity: frame > 48 ? 1 : 0.5,
-                    transform: frame >= 50 && frame < 56 ? "scale(0.98)" : "scale(1)",
+                    opacity: frame > 35 ? 1 : 0.45,
+                    transform: frame >= 40 && frame < 46 ? "scale(0.97)" : "scale(1)",
                   }}
                 >
                   Generate brief
@@ -717,147 +695,272 @@ function SceneBrief({ frame, fps }: { frame: number; fps: number }) {
               ) : (
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-                    <span style={{ fontFamily: fontSans, fontSize: 13, fontWeight: 500 }}>Building fund-native brief</span>
-                    <span style={{ fontFamily: fontMono, fontSize: 11, color: brand.muted }}>{Math.round(progress / 4)}s</span>
+                    <span style={{ fontFamily: fontSans, fontSize: 13, fontWeight: 500 }}>Building fund-native memo</span>
+                    <span style={{ fontFamily: fontMono, fontSize: 11, color: brand.muted }}>{Math.round(progress / 5)}s</span>
                   </div>
-                  <div style={{ height: 4, background: brand.surface3, borderRadius: 99, overflow: "hidden", marginBottom: 14 }}>
+                  <div style={{ height: 5, background: brand.surface3, borderRadius: 99, overflow: "hidden", marginBottom: 14 }}>
                     <div style={{ width: `${progress}%`, height: "100%", background: brand.accent }} />
                   </div>
                   {steps.map((s) => {
-                    const status = frame >= s.at + 20 ? "done" : frame >= s.at ? "active" : "pending";
+                    const status = frame >= s.at + 16 ? "done" : frame >= s.at ? "active" : "pending";
                     return (
-                      <div key={s.id} style={{ display: "flex", gap: 8, fontFamily: fontMono, fontSize: 12, color: status === "pending" ? brand.muted2 : brand.text, marginBottom: 6 }}>
-                        <span style={{ color: status === "done" ? brand.accent : brand.text, width: 12 }}>
+                      <div key={s.label} style={{ display: "flex", gap: 8, fontFamily: fontMono, fontSize: 13, color: status === "pending" ? brand.muted2 : brand.text, marginBottom: 7 }}>
+                        <span style={{ color: status === "done" ? brand.accent : brand.text, width: 14 }}>
                           {status === "done" ? "✓" : status === "active" ? "…" : "·"}
                         </span>
                         {s.label}
                       </div>
                     );
                   })}
+                  <div style={{ marginTop: 14, fontFamily: fontSans, fontSize: 12, color: brand.muted }}>
+                    Drafting thesis band against {FIRM}&apos;s mandate…
+                  </div>
                 </div>
               )}
             </div>
-          ) : (
+          )}
+
+          {phase === "memo" && (
             <div
               style={{
-                ...rise(frame - 130, fps, 0),
-                width: 640,
+                ...rise(frame - 120, fps, 0),
+                width: 720,
+                maxHeight: 620,
                 background: brand.surface,
                 border: `1px solid ${brand.border}`,
                 borderRadius: 8,
-                padding: "32px 36px",
+                padding: "28px 32px",
                 boxShadow: "0 20px 40px rgba(15,23,42,0.1)",
+                overflow: "hidden",
               }}
             >
-              <div style={{ fontFamily: fontSans, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: brand.muted2, marginBottom: 14 }}>
-                Brief · {FIRM}
-              </div>
-              <div style={{ fontFamily: fontSans, fontWeight: 700, fontSize: 30, color: brand.text, marginBottom: 6 }}>Canopy</div>
-              <div style={{ fontFamily: fontMono, fontSize: 13, color: brand.muted, marginBottom: 20 }}>{URL} · Velocity cohort · dated provenance</div>
-              <div
-                style={{
-                  fontFamily: fontSans,
-                  fontSize: 15,
-                  lineHeight: 1.5,
-                  color: brand.text,
-                  background: brand.accentSoft,
-                  borderLeft: `3px solid ${brand.accent}`,
-                  padding: "14px 16px",
-                  marginBottom: 18,
-                }}
-              >
-                <div style={{ fontWeight: 600, marginBottom: 6 }}>Why Meridian Ventures should care</div>
-                Campus-native B2B infrastructure with a Waterloo cohort trail and a check size that fits a pre-seed mandate.
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 13, color: "#fff", background: brand.accent, borderRadius: 6, padding: "8px 14px" }}>
-                  Pursue
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
+                <div style={{ fontFamily: fontSans, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: brand.muted2 }}>
+                  Memo · {FIRM}
                 </div>
-                <div style={{ fontFamily: fontSans, fontSize: 13, color: brand.muted, border: `1px solid ${brand.border}`, borderRadius: 6, padding: "8px 14px" }}>
-                  Pass
+                <div style={{ fontFamily: fontMono, fontSize: 11, color: brand.accent, background: brand.accentSoft, border: `1px solid ${brand.accentLine}`, borderRadius: 4, padding: "2px 8px" }}>
+                  Ready to forward
                 </div>
               </div>
+              <div style={{ fontFamily: fontSans, fontWeight: 700, fontSize: 28, marginBottom: 4 }}>Canopy</div>
+              <div style={{ fontFamily: fontMono, fontSize: 12, color: brand.muted, marginBottom: 16 }}>
+                {URL} · Velocity cohort · dated provenance
+              </div>
+              {MEMO_SECTIONS.map((sec, i) => {
+                const show = i < sectionsVisible || (i === 0 && frame > 122);
+                const local = rise(frame - 120 - i * 28, fps, 0);
+                if (!show && i > 0) return null;
+                const isThesis = i === 0;
+                return (
+                  <div
+                    key={sec.title}
+                    style={{
+                      ...local,
+                      marginBottom: 12,
+                      padding: isThesis ? "12px 14px" : "0",
+                      background: isThesis ? brand.accentSoft : "transparent",
+                      borderLeft: isThesis ? `3px solid ${brand.accent}` : undefined,
+                    }}
+                  >
+                    <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: isThesis ? 15 : 13, color: brand.text, marginBottom: 4 }}>
+                      {sec.title}
+                    </div>
+                    <div style={{ fontFamily: fontSans, fontSize: 13, color: brand.muted, lineHeight: 1.45 }}>
+                      {sec.body}
+                    </div>
+                  </div>
+                );
+              })}
+              {frame > 230 && (
+                <div style={{ ...rise(frame - 230, fps, 0), display: "flex", gap: 8, marginTop: 8 }}>
+                  <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 13, color: "#fff", background: brand.accent, borderRadius: 6, padding: "8px 14px" }}>
+                    Pursue
+                  </div>
+                  <div style={{ fontFamily: fontSans, fontSize: 13, color: brand.muted, border: `1px solid ${brand.border}`, borderRadius: 6, padding: "8px 14px" }}>
+                    Pass
+                  </div>
+                  <div style={{ marginLeft: "auto", fontFamily: fontSans, fontSize: 12, color: brand.accent, fontWeight: 600, alignSelf: "center" }}>
+                    Copy / share with GP →
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
       </AppShell>
-      <Caption text={sentences.brief} frame={frame} fps={fps} delay={4} />
-      {!done && <Cursor x={cx} y={cy} frame={frame} clickAt={50} />}
+      <Caption text={sentences.memo} frame={frame} fps={fps} delay={2} />
+      {phase === "url" && <Cursor x={cx} y={cy} frame={frame} clickAt={40} />}
     </AbsoluteFill>
   );
 }
 
-/** 960–1080 · Stack flash */
-function SceneStack({ frame, fps }: { frame: number; fps: number }) {
-  const panel = frame < 40 ? 0 : frame < 80 ? 1 : 2;
-  const titles = ["Library", "Coverage", "Deal Flow"] as const;
-  const activeIds = ["library", "coverage", "flow"] as const;
+/** Thesis drift / tracking */
+function SceneThesis({ frame, fps }: { frame: number; fps: number }) {
+  const signals = Math.min(12, Math.floor(frame / 8));
+  const pursue = Math.min(7, Math.floor(frame / 14));
+  const pass = Math.min(5, Math.floor((frame - 10) / 16));
+  const drift = interpolate(frame, [20, 120], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  const outcomes = [
+    { company: "Canopy", outcome: "pursue", note: "Campus distribution fit" },
+    { company: "Gasner HealthTech", outcome: "pursue", note: "Thesis: vertical SaaS" },
+    { company: "Colver", outcome: "pass", note: "Too late-stage" },
+    { company: "Eventist", outcome: "pass", note: "Geo mismatch" },
+    { company: "Appfi", outcome: "pursue", note: "Grant + campus trail" },
+  ];
 
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
-      <AppShell active={activeIds[panel]} title={titles[panel]} subtitle={FIRM}>
-        <div style={{ padding: 28 }}>
-          {panel === 0 && (
-            <div style={{ ...rise(frame, fps, 2), background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, overflow: "hidden" }}>
-              {["Canopy", "Gasner HealthTech", "Justmeds"].map((name, i) => (
-                <div key={name} style={{ display: "flex", justifyContent: "space-between", padding: "14px 18px", borderBottom: `1px solid ${brand.border}` }}>
-                  <span style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 14 }}>{name}</span>
-                  <span style={{ fontFamily: fontSans, fontSize: 12, color: brand.muted, border: `1px solid ${brand.border}`, borderRadius: 4, padding: "2px 8px" }}>
-                    {i === 0 ? "Review" : "Pursue"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-          {panel === 1 && (
-            <div style={{ display: "flex", gap: 14 }}>
+      <AppShell active="thesis" title="Thesis" subtitle="Learning from pursue / pass">
+        <div style={{ padding: 24, display: "flex", gap: 20 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
               {[
-                { label: "Company records", value: "498" },
-                { label: "Index checked", value: "78" },
-                { label: "Verified misses", value: "50" },
+                { label: "Signals logged", value: signals },
+                { label: "Pursue", value: Math.max(0, pursue) },
+                { label: "Pass", value: Math.max(0, pass) },
               ].map((s, i) => (
-                <div key={s.label} style={{ ...rise(frame - 40, fps, i * 3), flex: 1, background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, padding: 20 }}>
+                <div key={s.label} style={{ ...rise(frame, fps, i * 3), flex: 1, background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, padding: "14px 16px" }}>
                   <div style={{ fontFamily: fontSans, fontSize: 12, color: brand.muted2 }}>{s.label}</div>
-                  <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 32, marginTop: 6 }}>{s.value}</div>
+                  <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 28, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{s.value}</div>
                 </div>
               ))}
             </div>
-          )}
-          {panel === 2 && (
-            <div style={{ ...rise(frame - 80, fps, 2), width: 280, background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, padding: 14, boxShadow: "0 16px 32px rgba(15,23,42,0.1)" }}>
-              <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 14, marginBottom: 4 }}>12 to review</div>
-              <div style={{ fontFamily: fontSans, fontSize: 12, color: brand.muted, marginBottom: 12 }}>Digest · {FIRM}</div>
-              <div style={{ fontFamily: fontSans, fontSize: 13, padding: "8px 10px", borderRadius: 6, background: brand.surface2, marginBottom: 6 }}>Copy digest</div>
-              <div style={{ fontFamily: fontSans, fontSize: 13, padding: "8px 10px", borderRadius: 6 }}>Email digest</div>
-              <div style={{ marginTop: 12, fontFamily: fontSans, fontSize: 12, color: brand.accent, fontWeight: 600 }}>Export CSV</div>
+            <div style={{ ...rise(frame, fps, 8), background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, overflow: "hidden" }}>
+              {outcomes.map((o, i) => {
+                const show = frame > 15 + i * 12;
+                return (
+                  <div
+                    key={o.company}
+                    style={{
+                      opacity: show ? 1 : 0,
+                      transform: `translateX(${show ? 0 : 12}px)`,
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "12px 16px",
+                      borderBottom: `1px solid ${brand.border}`,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 14 }}>{o.company}</div>
+                      <div style={{ fontFamily: fontSans, fontSize: 12, color: brand.muted2 }}>{o.note}</div>
+                    </div>
+                    <span
+                      style={{
+                        fontFamily: fontSans,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        textTransform: "capitalize",
+                        color: o.outcome === "pursue" ? brand.accent : brand.muted,
+                        background: o.outcome === "pursue" ? brand.accentSoft : brand.surface2,
+                        border: `1px solid ${o.outcome === "pursue" ? brand.accentLine : brand.border}`,
+                        borderRadius: 4,
+                        padding: "3px 8px",
+                      }}
+                    >
+                      {o.outcome}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-          )}
+          </div>
+          <div style={{ ...rise(frame, fps, 12), width: 340, background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 10, padding: "18px 20px" }}>
+            <div style={{ fontFamily: fontSans, fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Thesis drift</div>
+            <div style={{ fontFamily: fontSans, fontSize: 12, color: brand.muted, marginBottom: 14, lineHeight: 1.45 }}>
+              Stated mandate vs learned emphasis from your reviews.
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontFamily: fontSans, fontSize: 11, color: brand.muted2, marginBottom: 6 }}>Campus / incubator weight</div>
+              <div style={{ height: 8, background: brand.surface3, borderRadius: 99, overflow: "hidden" }}>
+                <div style={{ width: `${40 + drift * 35}%`, height: "100%", background: brand.accent }} />
+              </div>
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontFamily: fontSans, fontSize: 11, color: brand.muted2, marginBottom: 6 }}>Late-stage filter</div>
+              <div style={{ height: 8, background: brand.surface3, borderRadius: 99, overflow: "hidden" }}>
+                <div style={{ width: `${25 + drift * 45}%`, height: "100%", background: brand.accent }} />
+              </div>
+            </div>
+            <div style={{ fontFamily: fontSans, fontSize: 12, color: brand.accent, background: brand.accentSoft, border: `1px solid ${brand.accentLine}`, borderRadius: 8, padding: "10px 12px", lineHeight: 1.4 }}>
+              Next brief will weight campus distribution and demote late-stage noise.
+            </div>
+          </div>
         </div>
       </AppShell>
-      <Caption text={sentences.stack} frame={frame} fps={fps} delay={2} />
+      <Caption text={sentences.thesis} frame={frame} fps={fps} delay={2} />
     </AbsoluteFill>
   );
 }
 
-/** 1080–1200 · Vision endcard */
-function SceneVision({ frame, fps }: { frame: number; fps: number }) {
-  const a = rise(frame, fps, 4);
-  const b = rise(frame, fps, 16);
-  const c = rise(frame, fps, 32);
-  const d = rise(frame, fps, 48);
+function SceneGraph({ frame, fps }: { frame: number; fps: number }) {
+  const records = Math.round(interpolate(frame, [0, 100], [320, 498], { extrapolateRight: "clamp" }));
   return (
-    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: "0 160px" }}>
-      <div style={{ ...a, display: "flex", alignItems: "center", gap: 14, marginBottom: 36 }}>
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+      <AppShell active="coverage" title="Company graph" subtitle="People · companies · sources">
+        <div style={{ padding: 24, display: "flex", gap: 24, alignItems: "center" }}>
+          <div style={{ ...rise(frame, fps, 2), background: brand.surface, border: `1px solid ${brand.border}`, borderRadius: 12, padding: "16px 20px" }}>
+            <NetworkGraph frame={frame} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ ...rise(frame, fps, 6), marginBottom: 14 }}>
+              <div style={{ fontFamily: fontSans, fontSize: 12, color: brand.muted2 }}>Company records</div>
+              <div style={{ fontFamily: fontSans, fontWeight: 600, fontSize: 42, fontVariantNumeric: "tabular-nums" }}>{records}</div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {[
+                "Founders linked to companies",
+                "Incubator provenance attached",
+                "Index checks dated and stored",
+              ].map((line, i) => {
+                const on = frame > 20 + i * 14;
+                return (
+                  <div
+                    key={line}
+                    style={{
+                      opacity: on ? 1 : 0,
+                      transform: `translateX(${on ? 0 : 10}px)`,
+                      fontFamily: fontSans,
+                      fontSize: 15,
+                      color: brand.text,
+                      display: "flex",
+                      gap: 10,
+                      alignItems: "center",
+                    }}
+                  >
+                    <span style={{ color: brand.accent }}>✓</span>
+                    {line}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </AppShell>
+      <Caption text={sentences.graph} frame={frame} fps={fps} delay={2} />
+    </AbsoluteFill>
+  );
+}
+
+function SceneVision({ frame, fps }: { frame: number; fps: number }) {
+  const a = rise(frame, fps, 2);
+  const b = rise(frame, fps, 10);
+  const c = rise(frame, fps, 22);
+  const d = rise(frame, fps, 34);
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: "0 140px" }}>
+      <div style={{ ...a, display: "flex", alignItems: "center", gap: 14, marginBottom: 32 }}>
         <LogoMark size={44} />
         <div style={{ fontFamily: fontSerif, fontSize: 48, color: brand.text, letterSpacing: "-0.03em" }}>Meridian</div>
       </div>
-      <div style={{ ...b, fontFamily: fontSans, fontSize: 24, color: brand.text, lineHeight: 1.5, maxWidth: 920, textAlign: "center", marginBottom: 18 }}>
+      <div style={{ ...b, fontFamily: fontSans, fontSize: 26, color: brand.text, lineHeight: 1.45, maxWidth: 960, textAlign: "center", marginBottom: 16 }}>
         {sentences.vision1}
       </div>
-      <div style={{ ...c, fontFamily: fontSans, fontSize: 20, color: brand.muted, lineHeight: 1.55, maxWidth: 900, textAlign: "center", marginBottom: 18 }}>
+      <div style={{ ...c, fontFamily: fontSans, fontSize: 22, color: brand.muted, lineHeight: 1.5, maxWidth: 940, textAlign: "center", marginBottom: 16 }}>
         {sentences.vision2}
       </div>
-      <div style={{ ...d, fontFamily: fontSans, fontSize: 18, fontWeight: 500, color: brand.accent, lineHeight: 1.5, maxWidth: 820, textAlign: "center" }}>
+      <div style={{ ...d, fontFamily: fontSans, fontSize: 20, fontWeight: 500, color: brand.accent, lineHeight: 1.45, maxWidth: 860, textAlign: "center" }}>
         {sentences.vision3}
       </div>
     </AbsoluteFill>
@@ -868,16 +971,18 @@ export const InvestorCut: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // 40s @ 30fps = 1200
-  // 0–90 open · 90–240 claim · 240–450 coverage · 450–720 flow · 720–960 brief · 960–1080 stack · 1080–1200 vision
+  // 45s @ 30fps = 1350
+  // open 0–60 · claim 60–165 · coverage 165–300 · flow 300–450
+  // memo 450–750 · thesis 750–930 · graph 930–1110 · vision 1110–1350
   const scenes: { start: number; end: number; el: React.ReactNode }[] = [
-    { start: 0, end: 90, el: <SceneOpen frame={frame} fps={fps} /> },
-    { start: 90, end: 240, el: <SceneClaim frame={frame - 90} fps={fps} /> },
-    { start: 240, end: 450, el: <SceneCoverage frame={frame - 240} fps={fps} /> },
-    { start: 450, end: 720, el: <SceneFlow frame={frame - 450} fps={fps} /> },
-    { start: 720, end: 960, el: <SceneBrief frame={frame - 720} fps={fps} /> },
-    { start: 960, end: 1080, el: <SceneStack frame={frame - 960} fps={fps} /> },
-    { start: 1080, end: 1200, el: <SceneVision frame={frame - 1080} fps={fps} /> },
+    { start: 0, end: 60, el: <SceneOpen frame={frame} fps={fps} /> },
+    { start: 60, end: 165, el: <SceneClaim frame={frame - 60} fps={fps} /> },
+    { start: 165, end: 300, el: <SceneCoverage frame={frame - 165} fps={fps} /> },
+    { start: 300, end: 450, el: <SceneFlow frame={frame - 300} fps={fps} /> },
+    { start: 450, end: 750, el: <SceneMemo frame={frame - 450} fps={fps} /> },
+    { start: 750, end: 930, el: <SceneThesis frame={frame - 750} fps={fps} /> },
+    { start: 930, end: 1110, el: <SceneGraph frame={frame - 930} fps={fps} /> },
+    { start: 1110, end: 1350, el: <SceneVision frame={frame - 1110} fps={fps} /> },
   ];
 
   return (
@@ -890,7 +995,7 @@ export const InvestorCut: React.FC = () => {
       {scenes.map((s, i) => {
         const local = frame - s.start;
         const len = s.end - s.start;
-        const opacity = interpolate(local, [0, 8, len - 10, len], [0, 1, 1, 0], {
+        const opacity = interpolate(local, [0, 6, len - 8, len], [0, 1, 1, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         });

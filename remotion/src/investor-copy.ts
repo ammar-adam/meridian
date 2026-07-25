@@ -1,4 +1,4 @@
-/** Exact on-screen sentences for the silent InvestorCut (~40s). */
+/** Exact on-screen sentences for the silent InvestorCut. */
 
 export const FIRM = "Meridian Ventures";
 export const MANDATE = "Pre-seed technical founders from early ecosystems";
@@ -10,8 +10,12 @@ export const sentences = {
   coverage:
     "Coverage runs continuously across incubators, grants, campuses, and registries — not one channel.",
   flow: "Every row is dated, sourced, and ranked to your mandate.",
-  brief: "From a company URL to a forwardable brief your team can defend.",
-  stack: "Library, coverage proof, digests, and CRM export — the full working surface.",
+  memo:
+    "Meridian builds a fund-native memo — thesis band first — that a GP can forward.",
+  thesis:
+    "Pursue and pass signals sharpen the thesis over time — Meridian tracks the drift.",
+  graph:
+    "A living graph of companies, founders, and sources — denser every day.",
   vision1: "Today Meridian is a mandate-native network of early companies and the people behind them.",
   vision2:
     "Over time, that same network connects founders and operators back into funds — including failed and former founders — for portfolio hiring, fellowships, and scout programs.",
@@ -61,5 +65,24 @@ export const FLOW_ROWS = [
     stage: "pre-seed",
     geo: "Canada · Waterloo",
     source: "Grant",
+  },
+] as const;
+
+export const MEMO_SECTIONS = [
+  {
+    title: "Why Meridian Ventures should care",
+    body: "Campus-native B2B infrastructure with a Waterloo cohort trail and a check size that fits a pre-seed mandate.",
+  },
+  {
+    title: "What they do",
+    body: "Warehouse management software for mid-market operators — early traction inside university-linked pilots.",
+  },
+  {
+    title: "Team & provenance",
+    body: "Afraz Hemraj, Leon Xu · Velocity May 2026 · dated incubator receipt on file.",
+  },
+  {
+    title: "Open questions",
+    body: "Confirm ARR path and whether the next round stays pre-seed or stretches into seed.",
   },
 ] as const;
