@@ -59,7 +59,15 @@ export default function FlowDigestCard({ fundName, thesis, companies, feedStats:
   if (!companies?.length) return null
 
   return (
-    <div className="mb-6 overflow-hidden rounded-xl border px-5 py-4" style={{ borderColor: 'rgba(16,185,129,0.3)', background: 'radial-gradient(ellipse 70% 140% at 0% 0%, rgba(16,185,129,0.12), transparent 60%), var(--m-surface)' }}>
+    <div
+      className="mb-6 overflow-hidden border px-5 py-4"
+      style={{
+        borderColor: 'var(--m-border)',
+        background: 'var(--m-surface)',
+        borderRadius: 'var(--m-radius)',
+        boxShadow: 'var(--m-shadow-xs)',
+      }}
+    >
       <p className="m-kicker mb-1">Monday digest</p>
       <h3 className="text-[16px] font-semibold tracking-tight text-[color:var(--m-text)]">
         {digest.stats.newCount || digest.stats.freshCount} companies worth a look for {fundName}
@@ -79,8 +87,8 @@ export default function FlowDigestCard({ fundName, thesis, companies, feedStats:
         </button>
       </div>
       {slackState && (
-        <p className="mt-2 text-[11px]" style={{ color: 'var(--m-muted-2)' }}>
-          Slack: {slackState === 'sent' ? 'posted' : slackState}
+        <p className="mt-2 text-[12px]" style={{ color: 'var(--m-muted)' }}>
+          Slack: {slackState}
         </p>
       )}
     </div>

@@ -285,13 +285,12 @@ function FlowContent() {
     >
       <WorkspacePage width="wide">
         <div className="m-flow-hero mb-6">
-          <p className="m-kicker mb-1">Data wedge</p>
+          <p className="m-kicker mb-1">Deal Flow</p>
           <h2 className="text-[20px] font-semibold tracking-tight text-[color:var(--m-text)]">
             Companies matched to your mandate — with receipts.
           </h2>
           <p className="mt-2 max-w-2xl text-[14px] leading-relaxed" style={{ color: 'var(--m-muted)' }}>
-            Ranked by thesis overlap, stage, and freshness. Fit scores show why a company matched.
-            We only claim index absence where a dated check exists.
+            Ranked by thesis overlap and freshness. We only claim index absence where a dated check exists.
           </p>
           {flowMeta?.coverageBanner && (
             <div className="m-alert-warn mt-4">
@@ -310,25 +309,16 @@ function FlowContent() {
               <span className="m-stat-pill m-stat-pill-success">
                 {(coverage.communitySourced || 0) + (coverage.communityFirst || 0)}/{coverage.total} community-sourced
               </span>
-              <span className="m-stat-pill">
-                {Math.round((reach.rate || 0) * 100)}% direct-reach{reach.searchOnly ? ` · ${reach.searchOnly} LinkedIn search` : ''}
-              </span>
-              <span className="m-stat-pill">{ledger.withFirstSeen} with first-seen dates</span>
               {ledger.verifiedMiss > 0 && (
                 <span className="m-stat-pill m-stat-pill-accent">{ledger.verifiedMiss} verified index misses</span>
               )}
               {flowMeta?.match?.strongMatches != null && (
                 <span className="m-stat-pill">{flowMeta.match.strongMatches} strong matches</span>
               )}
-              {ledger.medianAgeDays != null && (
-                <span className="m-stat-pill">median {ledger.medianAgeDays}d fresh</span>
+              {summary.newCount > 0 && (
+                <span className="m-stat-pill">{summary.newCount} new</span>
               )}
             </div>
-          )}
-          {!watch && (
-            <button type="button" onClick={handleWatch} className="m-btn-primary mt-4">
-              Watch {fund?.fundName || 'mandate'}
-            </button>
           )}
         </div>
 
