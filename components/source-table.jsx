@@ -133,7 +133,7 @@ export default function SourceTable({
   return (
     <div>
       {(showExport || onBatchBrief) && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[#e5e7eb] bg-[#fafafa] px-5 py-2">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[#e2e5ea] bg-[#f7f8fa] px-5 py-2">
           {onBatchBrief && (
             <Button type="button" variant="ghost" size="sm" onClick={togglePowerBatch}>
               {powerBatch ? 'Hide batch' : 'Batch'}

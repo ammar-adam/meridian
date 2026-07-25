@@ -304,7 +304,7 @@ function FlowContent() {
         )}
 
         {loading && !companies && (
-          <div className="border-b bg-white">
+          <div className="mx-5 mb-5 overflow-hidden rounded-lg border border-[#e2e5ea] bg-white shadow-sm">
             <div className="space-y-0 divide-y">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-4 px-5 py-3">
