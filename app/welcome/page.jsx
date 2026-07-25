@@ -77,7 +77,7 @@ function WelcomeContent() {
       <header className="border-b px-6 py-4" style={{ background: 'var(--m-surface)', borderColor: 'var(--m-border)' }}>
         <Link href="/" className="flex items-center gap-3">
           <div className="m-logo text-[12px]">M</div>
-          <span className="text-[15px] font-semibold tracking-tight">Meridian</span>
+          <span className="m-serif text-[17px] tracking-tight">Meridian</span>
           <span className="text-[12px]" style={{ color: 'var(--m-muted)' }}>Staging</span>
         </Link>
       </header>

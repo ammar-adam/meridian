@@ -19,7 +19,7 @@ export default function CoverageProof({ coverage, ledger, stage, compact = false
       ? 'border-[color:var(--m-accent-line)] bg-[color:var(--m-accent-soft)] text-[color:var(--m-accent)]'
       : alsoPublic
         ? 'border-[color:var(--m-border)] bg-[color:var(--m-surface-2)] text-[color:var(--m-muted)]'
-        : 'border-amber-400/40 bg-amber-400/10 text-amber-200'
+        : 'border-[color:var(--m-warn-line)] bg-[color:var(--m-warn-soft)] text-[color:var(--m-warn)]'
 
   if (compact) {
     return (

@@ -400,9 +400,9 @@ export default function GenerateWorkspace() {
           description="Drop a URL, contact export, or company list — we handle the rest."
         >
           {needsDomainHint && (
-            <div className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[13px] text-amber-200">
+            <div className="m-alert-warn mb-4">
               <p className="font-medium">Add a website for {needsDomainHint.name}</p>
-              <p className="mt-1 text-amber-100/80">
+              <p className="mt-1 opacity-80">
                 {needsDomainHint.founder
                   ? `We have founder ${needsDomainHint.founder} from community sources, but need a live domain to scrape and brief.`
                   : 'This company needs a live domain before Meridian can build a brief.'}

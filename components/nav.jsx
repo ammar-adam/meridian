@@ -19,8 +19,12 @@ export default function Nav({ variant = 'default' }) {
         <A href="/" className="flex items-center gap-2.5">
           <div className="m-logo">M</div>
           <span
-            className="text-[16px] tracking-tight"
-            style={{ fontFamily: 'var(--m-serif)', color: isLanding ? 'var(--ml-text)' : 'var(--m-text)' }}
+            className="text-[17px] tracking-tight"
+            style={{
+              fontFamily: 'var(--m-serif)',
+              color: isLanding ? 'var(--ml-text)' : 'var(--m-text)',
+              fontWeight: 400,
+            }}
           >
             Meridian
           </span>

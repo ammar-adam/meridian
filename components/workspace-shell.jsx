@@ -135,7 +135,7 @@ export default function WorkspaceShell({ children, title, subtitle, actions }) {
                       <>
                         <div className="flex justify-between py-0.5 text-[11px]">
                           <span style={{ color: 'var(--m-sidebar-text)' }}>Core systems</span>
-                          <span className="font-medium" style={{ color: '#a6e6c6' }}>ok</span>
+                          <span className="font-medium m-text-ok">ok</span>
                         </div>
                         {optionalOn.length > 0 && (
                           <div className="mt-1 text-[10px] leading-relaxed" style={{ color: 'var(--m-sidebar-muted)' }}>
@@ -149,7 +149,7 @@ export default function WorkspaceShell({ children, title, subtitle, actions }) {
                   return failing.map(s => (
                     <div key={s.label} className="flex justify-between py-0.5 text-[11px]">
                       <span style={{ color: 'var(--m-sidebar-text)' }}>{s.label}</span>
-                      <span className="font-medium" style={{ color: '#f0c674' }}>off</span>
+                      <span className="font-medium m-text-warn">off</span>
                     </div>
                   ))
                 })()}

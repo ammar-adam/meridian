@@ -63,13 +63,13 @@ export default function BriefPreview({ scraped, loading, className = '', researc
         </div>
 
         {autoHint && (
-          <p className="mt-3 rounded-md border border-sky-400/30 bg-sky-400/10 px-3 py-2 text-[11px] text-sky-200">
+          <p className="m-alert-info mt-3 !px-3 !py-2 text-[11px]">
             {autoHint}
           </p>
         )}
 
         {badge && (
-          <p className="mt-3 rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[11px] text-amber-200">
+          <p className="m-alert-warn mt-3 !px-3 !py-2 text-[11px]">
             <span className="font-medium">{badge}</span>
             {coverage.level === 'low' && ' — try Deep research or a better-documented company.'}
           </p>

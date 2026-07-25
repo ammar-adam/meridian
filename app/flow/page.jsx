@@ -294,10 +294,10 @@ function FlowContent() {
             We only claim index absence where a dated check exists.
           </p>
           {flowMeta?.coverageBanner && (
-            <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3">
-              <p className="text-[13px] font-semibold text-amber-200">{flowMeta.coverageBanner.title}</p>
-              <p className="mt-1 text-[13px] leading-relaxed text-amber-100/90">{flowMeta.coverageBanner.detail}</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-amber-100/70">{flowMeta.coverageBanner.expanding}</p>
+            <div className="m-alert-warn mt-4">
+              <p className="text-[13px] font-semibold">{flowMeta.coverageBanner.title}</p>
+              <p className="mt-1 text-[13px] leading-relaxed opacity-90">{flowMeta.coverageBanner.detail}</p>
+              <p className="mt-1 text-[12px] leading-relaxed opacity-75">{flowMeta.coverageBanner.expanding}</p>
             </div>
           )}
           {flowMeta?.thinRowsHidden > 0 && (

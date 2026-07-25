@@ -9,8 +9,8 @@ module.exports = {
     extend: {
       colors: {
         meridian: {
-          DEFAULT: '#8B1A1A',
-          dark: '#6d1414',
+          DEFAULT: '#1a4537',
+          dark: '#123328',
         },
       },
       fontFamily: {

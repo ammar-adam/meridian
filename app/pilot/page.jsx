@@ -156,7 +156,7 @@ export default function PilotPage() {
                     <td className="text-[12px] text-[color:var(--m-accent)]">{c.coverage}</td>
                     <td>
                       {c.linkedin ? (
-                        <a href={c.linkedin} target="_blank" rel="noopener noreferrer" className="text-[12px] text-sky-300 hover:underline">
+                        <a href={c.linkedin} target="_blank" rel="noopener noreferrer" className="m-link text-[12px]">
                           LinkedIn
                         </a>
                       ) : '—'}

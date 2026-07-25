@@ -697,42 +697,42 @@ function MemoPageContent() {
       </div>
 
       {finishingBrief && (
-        <div className="no-print fixed inset-x-0 top-12 z-50 border-b border-sky-400/30 bg-[#0b1520]/95 px-4 py-2 backdrop-blur">
+        <div className="no-print fixed inset-x-0 top-12 z-50 m-banner-info">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
-            <p className="text-xs font-medium text-sky-200">
+            <p className="text-xs font-medium">
               Finishing brief — draft below updates when Claude completes (~20–40s)
             </p>
-            <span className="font-mono text-[10px] text-sky-300">Generating…</span>
+            <span className="font-mono text-[10px] opacity-80">Generating…</span>
           </div>
         </div>
       )}
 
       {finishError && (
-        <div className="no-print fixed inset-x-0 top-12 z-50 border-b border-red-400/30 bg-[#1a0f12]/95 px-4 py-2 backdrop-blur">
+        <div className="no-print fixed inset-x-0 top-12 z-50 m-banner-error">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-red-200">{finishError}</p>
+            <p className="text-xs">{finishError}</p>
             <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={retryGenerate} className="text-xs font-medium text-red-300 underline">
+              <button type="button" onClick={retryGenerate} className="text-xs font-medium underline">
                 Retry generate
               </button>
-              <Link href="/brief" className="text-xs font-medium text-red-300 underline">Back to Brief</Link>
+              <Link href="/brief" className="text-xs font-medium underline">Back to Brief</Link>
             </div>
           </div>
         </div>
       )}
 
       {showErrorBanner && (
-        <div className="no-print fixed inset-x-0 top-12 z-50 border-b border-red-400/30 bg-[#1a0f12]/95 px-4 py-2 backdrop-blur">
+        <div className="no-print fixed inset-x-0 top-12 z-50 m-banner-error">
           <div className="mx-auto flex max-w-3xl items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium text-red-200">Verify before forwarding — quality issues detected</p>
+              <p className="text-xs font-medium">Verify before forwarding — quality issues detected</p>
               <ul className="mt-1 space-y-0.5">
                 {errors.map((flag, i) => (
-                  <li key={i} className="text-xs text-red-300/90">{flag.message}</li>
+                  <li key={i} className="text-xs opacity-90">{flag.message}</li>
                 ))}
               </ul>
             </div>
-            <button onClick={() => setErrorBannerDismissed(true)} className="shrink-0 text-xs font-medium text-red-300 hover:text-red-100">
+            <button onClick={() => setErrorBannerDismissed(true)} className="shrink-0 text-xs font-medium underline">
               Dismiss
             </button>
           </div>
@@ -740,10 +740,10 @@ function MemoPageContent() {
       )}
 
       {showWarnBanner && (
-        <div className="no-print fixed inset-x-0 top-12 z-50 border-b border-amber-400/30 bg-[#1a160c]/95 px-4 py-2 backdrop-blur">
+        <div className="no-print fixed inset-x-0 top-12 z-50 m-banner-warn">
           <div className="mx-auto flex max-w-3xl items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium text-amber-200">
+              <p className="text-xs font-medium">
                 {warnCollapsed
                   ? `Review quality flags (${warnings.length})`
                   : hasConfidenceIssues
@@ -753,7 +753,7 @@ function MemoPageContent() {
               {!warnCollapsed && (
                 <ul className="mt-1 space-y-0.5">
                   {sortedWarnings.map((flag, i) => (
-                    <li key={i} className="text-xs text-amber-300/90">{flag.message}</li>
+                    <li key={i} className="text-xs opacity-90">{flag.message}</li>
                   ))}
                 </ul>
               )}
@@ -763,12 +763,12 @@ function MemoPageContent() {
                 <button
                   type="button"
                   onClick={() => setQualityWarningsExpanded(true)}
-                  className="text-xs font-medium text-amber-300 hover:text-amber-100"
+                  className="text-xs font-medium underline"
                 >
                   Show
                 </button>
               )}
-              <button onClick={() => setBannerDismissed(true)} className="shrink-0 text-xs text-amber-300/80 hover:text-amber-100">
+              <button onClick={() => setBannerDismissed(true)} className="shrink-0 text-xs underline opacity-80">
                 Dismiss
               </button>
             </div>
@@ -783,7 +783,7 @@ function MemoPageContent() {
       )}
 
       {isDemo && (
-        <div className="no-print fixed left-4 top-14 z-50 rounded-md border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-medium text-sky-200 backdrop-blur">
+        <div className="no-print fixed left-4 top-14 z-50 rounded-md border px-3 py-1.5 text-[11px] font-medium backdrop-blur" style={{ borderColor: 'var(--m-info-line)', background: 'var(--m-info-soft)', color: 'var(--m-accent)' }}>
           Demo brief · NationGraph
         </div>
       )}

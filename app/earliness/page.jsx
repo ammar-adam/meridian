@@ -50,7 +50,7 @@ export default function EarlinessPage() {
       )}
 
       {data && !data.enabled && (
-        <div className="mt-8 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[14px] text-amber-200">
+        <div className="m-alert-warn mt-8 text-[14px]">
           Ledger not configured yet. Numbers will appear once the truth ledger is live.
         </div>
       )}

@@ -109,8 +109,8 @@ export default function LibraryPage() {
   }
 
   function qualityLabel(entry) {
-    if (entry.qualityErrorCount > 0) return { text: 'Needs fix', cls: 'text-red-300' }
-    if (entry.qualityWarnCount > 0) return { text: `${entry.qualityWarnCount} flag${entry.qualityWarnCount !== 1 ? 's' : ''}`, cls: 'text-amber-300' }
+    if (entry.qualityErrorCount > 0) return { text: 'Needs fix', cls: 'text-[color:var(--m-danger)]' }
+    if (entry.qualityWarnCount > 0) return { text: `${entry.qualityWarnCount} flag${entry.qualityWarnCount !== 1 ? 's' : ''}`, cls: 'm-text-warn' }
     if (entry.qualityPassed === true) return { text: 'Verified', cls: 'text-[color:var(--m-accent)]' }
     return { text: '—', cls: 'text-[color:var(--m-muted)]' }
   }
@@ -145,7 +145,7 @@ export default function LibraryPage() {
     >
       <WorkspacePage width="wide">
         {pending > 0 && (
-          <div className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[13px] text-amber-200">
+          <div className="m-alert-warn mb-4">
             <span className="font-medium">{pending} brief{pending !== 1 ? 's' : ''} need review.</span>
             {' '}Pursue/pass signals train Discover ranking and thesis band.
             {outcomeFilter !== 'pending' && (
