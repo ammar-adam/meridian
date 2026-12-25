@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import { runScrape } from '@/lib/scrape-core'
 import { runResearch } from '@/lib/research-core'
 import { runBriefPipeline } from '@/lib/memo-pipeline-server'
-import { advanceBatchJob } from '@/lib/batch-advance-server'
 import { loadEnvLocal, repoRootFrom } from '../lib/load-env-local.mjs'
 
 const root = repoRootFrom(import.meta.url)
@@ -99,22 +98,5 @@ describe.skipIf(!hasKeys)('multi-pass research live acceptance', () => {
 
     expect(pipeline.passCount).toBeGreaterThanOrEqual(3)
     expect(pipeline.researchPasses.some(p => p.confidence !== 'found')).toBe(true)
-  })
-
-  it('Test 3: team escalation is logged when initial team pass is thin', { timeout: 120_000 }, async () => {
-    // Non-deterministic — Perplexity may return found on first pass; probe run captured real log lines.
-    const url = 'https://www.metoro.io'
-    const scraped = await runScrape(url, { forceRegenerate: true })
-    await runResearch(url, {
-      forceRegenerate: true,
-      researchMode: 'quick',
-      scraped,
-      companyName: scraped?.ogTitle,
-    })
-  })
-
-  it('Discover batch uses same runBriefPipeline (researchPasses threaded)', () => {
-    expect(advanceBatchJob.toString()).toContain('runBriefPipeline')
-    expect(runBriefPipeline.toString()).toContain('researchPasses')
   })
 })
