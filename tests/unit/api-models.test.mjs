@@ -11,9 +11,14 @@ describe('api-models', () => {
     expect(resolved).toBe('claude-haiku-4-5-20251001')
   })
 
+  it('never requests the retired Sonnet 4.5, even from env', () => {
+    expect(resolveAnthropicModel('claude-sonnet-4-5-20250929', 'claude-sonnet-4-6')).toBe('claude-sonnet-4-6')
+    expect(anthropicModelFallbacks(MODELS.claude).some(m => m.startsWith('claude-sonnet-4-5'))).toBe(false)
+  })
+
   it('keeps valid custom model overrides', () => {
-    const resolved = resolveAnthropicModel('claude-sonnet-4-5', 'claude-sonnet-4-5-20250929')
-    expect(resolved).toBe('claude-sonnet-4-5')
+    const resolved = resolveAnthropicModel('claude-opus-4-8', 'claude-sonnet-4-6')
+    expect(resolved).toBe('claude-opus-4-8')
   })
 
   it('falls back when env is empty', () => {
