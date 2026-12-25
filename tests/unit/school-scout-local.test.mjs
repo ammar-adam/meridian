@@ -5,6 +5,7 @@ import {
   localEcosystemCompanies,
   hayMatchesSchoolToken,
   geographyCompatibleWithSchool,
+  pickSchoolsToScout,
 } from '../../lib/server/school-scout.js'
 
 describe('school scout local seeds', () => {
@@ -45,5 +46,23 @@ describe('school scout local seeds', () => {
     const all = runIncubatorAdapter()
     expect(all.some(e => /waterloo/i.test(e.sourceMeta?.geography || ''))).toBe(true)
     expect(all.some(e => /toronto/i.test(e.sourceMeta?.geography || ''))).toBe(true)
+  })
+})
+
+describe('school rotation', () => {
+  it('reaches every Tier-1 school and never repeats one the same day', () => {
+    const now = Date.parse('2026-01-01T04:00:00Z')
+    const last = {}
+    const run = (at) => {
+      const picked = pickSchoolsToScout(TIER1_SCHOOLS, last, { limit: 8, now: at }).map(s => s.id)
+      picked.forEach((id) => { last[id] = new Date(at).toISOString() })
+      return picked
+    }
+    const first = run(now)
+    const second = run(now + 6 * 3600000)
+    expect(new Set([...first, ...second]).size).toBe(TIER1_SCHOOLS.length)
+    expect(first.length + second.length).toBe(TIER1_SCHOOLS.length)
+    expect(run(now + 12 * 3600000)).toEqual([])
+    expect(run(now + 24 * 3600000)).toEqual(first)
   })
 })
