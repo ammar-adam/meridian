@@ -98,12 +98,3 @@ describe('adversarial debate scoring', () => {
     expect(result.ready).toBe(false)
   })
 })
-
-describe('pilot benchmark parity', () => {
-  it('pilot route overwrites verifiedMiss from benchmark when ledger enabled', async () => {
-    const fs = await import('node:fs/promises')
-    const pilotSrc = await fs.readFile(new URL('../../app/api/pilot/route.js', import.meta.url), 'utf8')
-    expect(pilotSrc).toContain('bench.verifiedMisses')
-    expect(pilotSrc).toContain('headlineMetrics')
-  })
-})

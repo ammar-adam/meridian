@@ -2,6 +2,7 @@
  * Full product validation — run: npx vitest run --config vitest.integration.config.mjs tests/integration/product-validation.test.mjs
  * Requires: dev server, API keys, DATABASE_URL for share tests
  */
+import fs from 'node:fs'
 import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { chromium } from 'playwright'
@@ -408,5 +409,6 @@ describe.skipIf(!hasKeys)('product validation pass', () => {
     }
 
     expect(results.length).toBe(13)
+    expect(results.filter(r => r.status === 'FAIL').map(r => `${r.test} ${r.name}: ${r.notes}`)).toEqual([])
   })
 })
