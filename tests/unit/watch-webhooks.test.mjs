@@ -3,10 +3,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 const hooks = {
   alice: [{ id: 'a', url: 'https://alice.test/hook', events: [] }],
   bob: [{ id: 'b', url: 'https://bob.test/hook', events: [] }],
+  guest: [{ id: 'g', url: 'https://guest.test/hook', events: [] }],
 }
 const types = ['new_since_last_visit']
 let watches = []
 let inserted = true
+let known = new Set()
 
 vi.mock('@/lib/server/company-records', () => ({
   isRecordsEnabled: () => true,
@@ -14,7 +16,12 @@ vi.mock('@/lib/server/company-records', () => ({
   upsertWebhook: async () => null,
   deleteWebhook: async () => false,
   listAllWatches: async () => watches,
-  recordSighting: async () => ({ companyId: 'c', sightingId: 's', inserted }),
+  recordSighting: async ({ name, provenance }) => {
+    const sightingId = `${name}:${provenance}`
+    const isNew = inserted && !known.has(sightingId)
+    known.add(sightingId)
+    return { companyId: name, sightingId, inserted: isNew }
+  },
 }))
 vi.mock('@/lib/server/source-registry', () => ({ recordIngestionRun: async () => null }))
 vi.mock('@/lib/discover-research', () => ({
@@ -31,6 +38,7 @@ describe('watch webhooks stay with their owner', () => {
   beforeEach(() => {
     posts = []
     inserted = true
+    known = new Set()
     vi.stubEnv('PERPLEXITY_API_KEY', 'test')
     vi.stubGlobal('fetch', async (url, init) => {
       posts.push({ url, body: JSON.parse(init.body) })
@@ -50,6 +58,20 @@ describe('watch webhooks stay with their owner', () => {
     const result = await dispatchWatchWebhooks([{ type: types[0] }], { thesis: 'secret' })
     expect(result.dispatched).toBe(0)
     expect(posts).toEqual([])
+  })
+
+  it('delivers nothing to the bucket all unidentified visitors share', async () => {
+    const result = await dispatchWatchWebhooks([{ type: types[0] }], { actorId: 'guest', thesis: 'secret' })
+    expect(result.dispatched).toBe(0)
+    expect(posts).toEqual([])
+  })
+
+  it('tells both owners, once each, when two watches share a fund name and a find', async () => {
+    watches = ['alice', 'bob'].map(a => ({ id: `${a}:f`, actor_id: a, fund_name: 'Demo Fund', thesis: 'alice thesis' }))
+    const result = await runScoutSweep({ queriesPerWatch: 2 })
+    expect(result.newSightings).toBe(1)
+    expect(posts.map(p => p.url)).toEqual(['https://alice.test/hook', 'https://bob.test/hook'])
+    expect(posts.map(p => p.body.events.length)).toEqual([1, 1])
   })
 
   it('scout sweep sends each actor only their own fund, thesis and companies', async () => {
