@@ -15,7 +15,6 @@ import {
   urlsMatchForPrefetch,
 } from '@/lib/memo-pipeline'
 import { buildInstantResearch } from '@/lib/instant-research'
-import { normalizeResearchResult } from '@/lib/research-passes'
 import { buildDraftMemoFromScrape, MEMO_GENERATING_KEY, MEMO_PENDING_BRIEF_KEY } from '@/lib/memo-draft'
 import { formatBriefAge } from '@/lib/cost-estimate'
 import { RESEARCH_MODES } from '@/lib/research-mode'
@@ -161,14 +160,8 @@ export default function GenerateWorkspace() {
         setPreviewScraped(scraped)
         setScrapedCache(scraped)
         const eff = resolveEffectiveResearchMode(researchMode, scraped)
-        if (eff === 'instant') {
-          prefetchRef.current = {
-            url,
-            mode: eff,
-            research: normalizeResearchResult(buildInstantResearch(scraped)),
-          }
-          return
-        }
+        // Only the deep path reads the prefetch; every other mode drafts from the scrape.
+        if (eff !== 'deep') return
         const researchResult = await prefetchResearch(url, eff, signal, scraped)
         if (signal.aborted) return
         prefetchRef.current = { url, mode: eff, research: researchResult }

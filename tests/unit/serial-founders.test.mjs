@@ -32,6 +32,11 @@ describe('flagSerialFounders', () => {
 })
 
 describe('parseScoutCandidates', () => {
+  it('parses the "Name | domain | why" lines the scout prompts ask for', () => {
+    const [c] = parseScoutCandidates('1. **Alpha Robotics** | alpha.com | Warehouse arms, 2025 cohort')
+    expect(c).toMatchObject({ name: 'Alpha Robotics', domain: 'alpha.com', why: 'Warehouse arms, 2025 cohort' })
+  })
+
   it('extracts names and domains from bullet lines', () => {
     const text = `
 Here are recent startups:

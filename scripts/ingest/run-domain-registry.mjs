@@ -67,7 +67,7 @@ for (const e of entities) {
     oneLiner: null,
     raw: { sourceMeta: e.sourceMeta, confidence: e.confidence },
   })
-  if (result?.sightingId) newSightings += 1
+  if (result?.inserted) newSightings += 1
 }
 
 const finishedAt = new Date().toISOString()

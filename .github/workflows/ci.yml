@@ -26,7 +26,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # postinstall only downloads browsers, which lint, unit tests and build do not use.
+        run: npm ci --ignore-scripts
 
       - name: Lint
         run: npm run lint

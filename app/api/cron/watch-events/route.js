@@ -1,6 +1,5 @@
 import { buildFlowFeed } from '@/lib/server/flow-feed'
 import { listAllWatches, isRecordsEnabled, touchWatchDigest } from '@/lib/server/company-records'
-import { dispatchWatchWebhooks } from '@/lib/server/watch-webhooks'
 import { SAGARD_AI_FUND, PANACHE_VENTURES } from '@/lib/fund-seeds'
 
 export const maxDuration = 300
@@ -39,6 +38,7 @@ export async function GET(req) {
       fundName: w.fund_name || w.fund_id,
       thesis: w.thesis,
       id: w.id,
+      actorId: w.actor_id,
       sinceIso: w.last_digest_at,
     }))
     : defaultWatches()
@@ -60,6 +60,7 @@ export async function GET(req) {
       fundContext,
       sinceIso: watch.sinceIso || null,
       dispatchWebhooks: true,
+      actorId: watch.actorId || null,
     })
 
     const events = feed.watchEvents || []

@@ -50,7 +50,7 @@ for (const e of result.entities || []) {
     stage: null,
     raw: { sourceMeta: e.sourceMeta, kind: 'form_d' },
   })
-  if (row?.sightingId) newSightings += 1
+  if (row?.inserted) newSightings += 1
 }
 
 let fundingWritten = 0

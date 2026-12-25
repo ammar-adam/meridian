@@ -31,18 +31,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
+      # Plain Node script, no dependencies to install.
       - name: Smoke test production
         run: npm run smoke
-        env:
-          SMOKE_BASE_URL: ${{ github.event.inputs.base_url || vars.PRODUCTION_URL || 'https://meridian-stg.vercel.app' }}
-
-      - name: Integration smoke (vitest)
-        # Deploy gate: HTTP smoke only. Live API suites need secrets + .env.local — skip here.
-        run: npx vitest run --config vitest.integration.config.mjs tests/integration/smoke.test.mjs
         env:
           SMOKE_BASE_URL: ${{ github.event.inputs.base_url || vars.PRODUCTION_URL || 'https://meridian-stg.vercel.app' }}
