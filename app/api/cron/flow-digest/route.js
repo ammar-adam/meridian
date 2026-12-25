@@ -48,7 +48,8 @@ function defaultWatches() {
 /**
  * Monday deal-flow digest cron.
  * Auth: Authorization: Bearer CRON_SECRET
- * Optional: SLACK_WEBHOOK_URL, DIGEST_WATCHES (JSON array of {fundName,thesis,id})
+ * Optional: SLACK_WEBHOOK_URL, DIGEST_WATCHES (JSON array of {fundName,thesis,id,actorId?});
+ * webhooks fire only for watches that name an actorId
  */
 export async function GET(req) {
   const secret = process.env.CRON_SECRET?.trim()
@@ -75,6 +76,7 @@ export async function GET(req) {
       thesis: watch.thesis,
       fundContext,
       dispatchWebhooks: true,
+      actorId: watch.actorId || null,
     })
 
     const annotated = (feed.companies || []).map((c) => {

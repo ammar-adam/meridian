@@ -55,7 +55,7 @@ for (const e of result.entities || []) {
     sectors: e.sourceMeta?.topics || null,
     raw: { sourceMeta: e.sourceMeta, confidence: e.confidence },
   })
-  if (row?.sightingId) newSightings += 1
+  if (row?.inserted) newSightings += 1
 }
 
 console.log(JSON.stringify({
