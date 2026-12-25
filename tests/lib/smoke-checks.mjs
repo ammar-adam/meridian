@@ -84,7 +84,8 @@ export async function runSmokeChecks(baseUrl) {
   })
 
   await check('deploy freshness (corpus + feedParity)', async () => {
-    const corpusRes = await fetch(`${base}/api/corpus`, { cache: 'no-store' })
+    // status=1 answers without starting a corpus fill or index checks.
+    const corpusRes = await fetch(`${base}/api/corpus?status=1`, { cache: 'no-store' })
     const benchRes = await fetch(`${base}/api/benchmark`, { cache: 'no-store' })
     const bench = await benchRes.json()
     if (!benchRes.ok || !bench.enabled) throw new Error('benchmark unavailable')

@@ -17,27 +17,37 @@ jobs:
     name: StartupHub index-check sweep
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      STARTUPHUB_API_KEY: ${{ secrets.STARTUPHUB_API_KEY }}
     steps:
+      # First, so a run without secrets stops in seconds instead of after npm ci.
+      - name: Require secrets
+        id: secrets
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$STARTUPHUB_API_KEY" ]; then
+            echo "::warning::DATABASE_URL / STARTUPHUB_API_KEY missing — index-check skipped"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout
+        if: steps.secrets.outputs.ready == 'true'
         uses: actions/checkout@v4
 
       - name: Setup Node
+        if: steps.secrets.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        if: steps.secrets.outputs.ready == 'true'
+        run: npm ci --ignore-scripts
 
       - name: Run index-check sweep
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          STARTUPHUB_API_KEY: ${{ secrets.STARTUPHUB_API_KEY }}
-        run: |
-          if [ -z "$DATABASE_URL" ] || [ -z "$STARTUPHUB_API_KEY" ]; then
-            echo "::warning::DATABASE_URL / STARTUPHUB_API_KEY missing — index-check skipped"
-            exit 0
-          fi
-          node --import ./scripts/alias-register.mjs scripts/ingest/index-check-sweep.mjs --limit=80
+        if: steps.secrets.outputs.ready == 'true'
+        run: node --import ./scripts/alias-register.mjs scripts/ingest/index-check-sweep.mjs --limit=80
         continue-on-error: true
